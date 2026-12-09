@@ -165,20 +165,25 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
   onBuyEquip,
 }) => {
   const [subTab, setSubTab] = useState<'owned' | 'tavern' | 'equipment'>('owned');
-  const [selectedGenId, setSelectedGenId] = useState<string>(save.generals[0]?.generalId ?? '');
+  const [modalGeneralId, setModalGeneralId] = useState<string | null>(null);
   const [pickingSlot, setPickingSlot] = useState<EquipmentSlot | null>(null);
   const [factionFilter, setFactionFilter] = useState<'all' | Faction>('all');
   const [equipMode, setEquipMode] = useState<'bag' | 'forge'>('bag');
 
-  const ownedGeneral = useMemo(() => {
-    const found = save.generals.find((g) => g.generalId === selectedGenId);
-    return found ?? save.generals[0] ?? null;
-  }, [save.generals, selectedGenId]);
+  const modalGeneral = useMemo(() => {
+    if (!modalGeneralId) return null;
+    return save.generals.find((g) => g.generalId === modalGeneralId) ?? null;
+  }, [save.generals, modalGeneralId]);
 
-  const ownedStats = useMemo(() => {
-    if (!ownedGeneral) return null;
-    return computeGeneralStats(save, ownedGeneral);
-  }, [save, ownedGeneral]);
+  const modalStats = useMemo(() => {
+    if (!modalGeneral) return null;
+    return computeGeneralStats(save, modalGeneral);
+  }, [save, modalGeneral]);
+
+  const deployedSet = useMemo(() => {
+    const ids = Object.values(save.formation.slots).filter((id): id is string => typeof id === 'string');
+    return new Set(ids);
+  }, [save.formation.slots]);
 
   const ownedSet = useMemo(() => new Set(save.generals.map((g) => g.generalId)), [save.generals]);
   const unlockedSet = useMemo(
@@ -193,440 +198,492 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
   const maxGenLevel = save.buildings.main_hall * 2;
   const maxEquipLevel = save.buildings.smithy * 2;
 
+  const closeModal = () => {
+    setModalGeneralId(null);
+    setPickingSlot(null);
+  };
+
   return (
     <div className="space-y-4">
-      {/* Top Sub-tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Top Sub-tabs — Always 1 compact row */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => setSubTab('owned')}
-          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border transition-colors ${
+          className={`px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold truncate justify-center flex items-center gap-1 border transition-colors min-w-0 ${
             subTab === 'owned'
               ? 'bg-amber-600/25 border-amber-500 text-amber-200'
               : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
           }`}
         >
-          <Users className="w-4 h-4" /> Quân Doanh ({save.generals.length})
+          <Users className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Quân Doanh ({save.generals.length})</span>
         </button>
         <button
           type="button"
-          onClick={() => setSubTab('tavern')}
-          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border transition-colors ${
+          onClick={() => {
+            setSubTab('tavern');
+            closeModal();
+          }}
+          className={`px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold truncate justify-center flex items-center gap-1 border transition-colors min-w-0 ${
             subTab === 'tavern'
               ? 'bg-red-700/30 border-red-500 text-red-200'
               : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
           }`}
         >
-          <UserPlus className="w-4 h-4" /> Quán Rượu ({save.generals.length}/{GENERAL_LIST.length})
+          <UserPlus className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">
+            Quán Rượu ({save.generals.length}/{GENERAL_LIST.length})
+          </span>
         </button>
         <button
           type="button"
-          onClick={() => setSubTab('equipment')}
-          className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border transition-colors ${
+          onClick={() => {
+            setSubTab('equipment');
+            closeModal();
+          }}
+          className={`px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold truncate justify-center flex items-center gap-1 border transition-colors min-w-0 ${
             subTab === 'equipment'
               ? 'bg-orange-600/25 border-orange-500 text-orange-200'
               : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
           }`}
         >
-          <Hammer className="w-4 h-4" /> Kho & Lò Rèn ({save.inventory.length})
+          <Hammer className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Kho & Lò Rèn ({save.inventory.length})</span>
         </button>
       </div>
 
-      {/* ================= TAB 1: OWNED GENERALS ================= */}
-      {subTab === 'owned' && ownedGeneral && ownedStats && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          {/* General Roster List */}
-          <div className="lg:col-span-4 space-y-2">
-            <div className="text-xs text-stone-400 font-semibold uppercase tracking-wider px-1">
+      {/* ================= TAB 1: OWNED GENERALS (COMPACT GRID + MODAL) ================= */}
+      {subTab === 'owned' && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <div className="text-xs text-stone-400 font-semibold uppercase tracking-wider">
               Danh Sách Võ Tướng ({save.generals.length})
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 max-h-[620px] overflow-y-auto pr-1">
-              {save.generals.map((g) => {
-                const def = GENERALS[g.generalId];
-                const qm = QUALITY_META[g.quality];
-                const stats = computeGeneralStats(save, g);
-                const selected = g.generalId === ownedGeneral.generalId;
-                const isDeployed = Object.values(save.formation.slots).includes(g.generalId);
+            <div className="text-[11px] text-stone-500">Bấm vào tướng để xem & trang bị</div>
+          </div>
 
-                return (
-                  <button
-                    key={g.generalId}
-                    type="button"
-                    onClick={() => {
-                      setSelectedGenId(g.generalId);
-                      setPickingSlot(null);
-                    }}
-                    className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center gap-3 ${
-                      selected
-                        ? 'bg-amber-950/45 border-amber-400 ring-1 ring-amber-400/50'
-                        : 'bg-stone-900/80 border-stone-800 hover:border-stone-600'
-                    }`}
-                  >
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+            {save.generals.map((g) => {
+              const def = GENERALS[g.generalId];
+              const qm = QUALITY_META[g.quality];
+              const stats = computeGeneralStats(save, g);
+              const isDeployed = deployedSet.has(g.generalId);
+
+              return (
+                <button
+                  key={g.generalId}
+                  type="button"
+                  onClick={() => {
+                    setModalGeneralId(g.generalId);
+                    setPickingSlot(null);
+                  }}
+                  className="text-left p-2.5 rounded-xl border bg-stone-900/85 border-stone-800 hover:border-amber-500/60 hover:bg-stone-900 active:scale-[0.99] transition-all flex flex-col gap-2"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <GeneralAvatar
                       generalId={def.id}
                       name={def.name}
                       avatarChar={def.avatarChar}
                       accentColor={def.accentColor}
                       borderClass={qm.borderClass}
-                      sizeClass="w-11 h-11"
+                      sizeClass="w-11 h-11 shrink-0"
                       textClass="text-xl"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className={`font-bold text-sm truncate ${qm.textClass}`}>{def.name}</span>
+                      <div className="flex items-center gap-1">
+                        <span className={`font-bold text-xs sm:text-sm truncate ${qm.textClass}`}>
+                          {def.name}
+                        </span>
                         {g.awakened && (
-                          <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                          <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />
                         )}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className="text-[11px] text-stone-300 font-semibold">Lv.{g.level}</span>
                         {isDeployed && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-600/50 shrink-0">
+                          <span className="text-[10px] leading-tight px-1.5 py-0.5 rounded bg-emerald-900/70 text-emerald-200 border border-emerald-600/50 shrink-0">
                             Ra trận
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-stone-400 flex items-center gap-2 mt-0.5">
-                        <span>Lv.{g.level}</span>
-                        <span>•</span>
-                        <span>{TROOPS[g.troopType].name}</span>
-                        <span>•</span>
-                        <span className="text-amber-300 font-semibold">
-                          LC {stats.power.toLocaleString('vi-VN')}
-                        </span>
-                      </div>
                     </div>
-                  </button>
-                );
-              })}
-            </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-stone-800/80 text-[11px]">
+                    <span className="text-stone-400 truncate">{TROOPS[g.troopType].name}</span>
+                    <span className="text-amber-300 font-semibold shrink-0">
+                      LC {stats.power.toLocaleString('vi-VN')}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Selected General Details */}
-          {(() => {
-            const def = GENERALS[ownedGeneral.generalId];
-            const qm = QUALITY_META[ownedGeneral.quality];
+          {/* General Detail Popup Modal / Bottom Sheet */}
+          {modalGeneral && modalStats && (() => {
+            const def = GENERALS[modalGeneral.generalId];
+            const qm = QUALITY_META[modalGeneral.quality];
             const fm = FACTION_META[def.faction];
-            const lvlCost = getLevelUpCost(ownedGeneral.level);
-            const awakenCost = getAwakenCost(ownedGeneral);
-            const activeSkill = ownedGeneral.awakened ? def.awakenedSkill : def.baseSkill;
+            const lvlCost = getLevelUpCost(modalGeneral.level);
+            const awakenCost = getAwakenCost(modalGeneral);
+            const activeSkill = modalGeneral.awakened ? def.awakenedSkill : def.baseSkill;
 
             return (
-              <div className="lg:col-span-8 space-y-4">
-                {/* Hero Header + Stats */}
-                <div className="panel-ancient rounded-xl p-4 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3.5">
-                      <GeneralAvatar
-                        generalId={def.id}
-                        name={def.name}
-                        avatarChar={def.avatarChar}
-                        accentColor={def.accentColor}
-                        borderClass={qm.borderClass}
-                        sizeClass="w-16 h-16"
-                        textClass="text-3xl"
-                      />
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className={`text-xl font-serif font-bold ${qm.textClass}`}>{def.name}</h3>
-                          <span className={`text-[11px] px-2 py-0.5 rounded border font-semibold ${fm.badgeClass}`}>
-                            {fm.fullName}
-                          </span>
-                          <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${qm.badgeClass}`}>
-                            Phẩm {qm.label}
-                          </span>
-                          {ownedGeneral.awakened && (
-                            <span className="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-200 font-bold flex items-center gap-1">
-                              <Sparkles className="w-3 h-3" /> Đã Đốn Ngộ
+              <div
+                onClick={closeModal}
+                className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-t-2xl sm:rounded-2xl bg-stone-900 border border-amber-600/50 p-4 space-y-4"
+                >
+                  {/* Sticky Popup Header with Close Button */}
+                  <div className="sticky top-0 z-20 -mx-4 -mt-4 px-4 py-2.5 bg-stone-900/95 backdrop-blur border-b border-stone-800 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`font-serif font-bold text-base truncate ${qm.textClass}`}>
+                        {def.name}
+                      </span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0 ${qm.badgeClass}`}>
+                        Phẩm {qm.label}
+                      </span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${fm.badgeClass}`}>
+                        {fm.name}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={closeModal}
+                      aria-label="Đóng"
+                      className="p-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white border border-stone-700 shrink-0 transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Hero Header + Stats */}
+                  <div className="panel-ancient rounded-xl p-3.5 sm:p-4 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <GeneralAvatar
+                          generalId={def.id}
+                          name={def.name}
+                          avatarChar={def.avatarChar}
+                          accentColor={def.accentColor}
+                          borderClass={qm.borderClass}
+                          sizeClass="w-16 h-16 shrink-0"
+                          textClass="text-3xl"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className={`text-lg sm:text-xl font-serif font-bold ${qm.textClass}`}>
+                              {def.name}
+                            </h3>
+                            <span className={`text-[11px] px-2 py-0.5 rounded border font-semibold ${fm.badgeClass}`}>
+                              {fm.fullName}
                             </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-stone-400 mt-0.5">{def.title} — {def.bio}</p>
-                        <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
-                          <span className="text-stone-300">
-                            Cấp: <strong className="text-amber-300">{ownedGeneral.level}/{maxGenLevel}</strong>
-                          </span>
-                          <span className="text-stone-300">
-                            Thống <strong className="text-red-300">{def.leadership}</strong> • Dũng{' '}
-                            <strong className="text-orange-300">{def.valor}</strong> • Trí{' '}
-                            <strong className="text-sky-300">{def.intellect}</strong>
-                          </span>
-                          <span className="text-amber-300 font-bold">
-                            Lực Chiến: {ownedStats.power.toLocaleString('vi-VN')}
-                          </span>
+                            <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${qm.badgeClass}`}>
+                              Phẩm {qm.label}
+                            </span>
+                            {modalGeneral.awakened && (
+                              <span className="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-amber-200 font-bold flex items-center gap-1">
+                                <Sparkles className="w-3 h-3" /> Đã Đốn Ngộ
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-stone-400 mt-0.5">{def.title} — {def.bio}</p>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs">
+                            <span className="text-stone-300">
+                              Cấp: <strong className="text-amber-300">{modalGeneral.level}/{maxGenLevel}</strong>
+                            </span>
+                            <span className="text-stone-300">
+                              Thống <strong className="text-red-300">{def.leadership}</strong> • Dũng{' '}
+                              <strong className="text-orange-300">{def.valor}</strong> • Trí{' '}
+                              <strong className="text-sky-300">{def.intellect}</strong>
+                            </span>
+                            <span className="text-amber-300 font-bold">
+                              Lực Chiến: {modalStats.power.toLocaleString('vi-VN')}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Level Up Buttons */}
-                    <div className="flex sm:flex-col gap-2 shrink-0">
-                      <button
-                        type="button"
-                        disabled={ownedGeneral.level >= maxGenLevel || save.resources.merit < lvlCost}
-                        onClick={() => onLevelUp(ownedGeneral.generalId, 1)}
-                        className="btn-gold px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" /> +1 Cấp ({lvlCost.toLocaleString('vi-VN')} CC)
-                      </button>
-                      <button
-                        type="button"
-                        disabled={ownedGeneral.level >= maxGenLevel || save.resources.merit < lvlCost}
-                        onClick={() => onLevelUp(ownedGeneral.generalId, 5)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 disabled:opacity-40 border border-amber-600/40 text-amber-200"
-                      >
-                        Luyện nhanh +5 Cấp
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Computed Combat Stats Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
-                      <div className="text-stone-400">Binh Lực (HP)</div>
-                      <div className="font-bold text-emerald-300 text-sm">{ownedStats.maxHp.toLocaleString('vi-VN')}</div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
-                      <div className="text-stone-400">Vật Công / Thủ</div>
-                      <div className="font-bold text-stone-100 text-sm">
-                        {ownedStats.physAtk} / <span className="text-stone-400">{ownedStats.physDef}</span>
-                      </div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
-                      <div className="text-stone-400">Chiến Công / Thủ</div>
-                      <div className="font-bold text-orange-300 text-sm">
-                        {ownedStats.tacticsAtk} / <span className="text-stone-400">{ownedStats.tacticsDef}</span>
-                      </div>
-                    </div>
-                    <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
-                      <div className="text-stone-400">Mưu Công / Thủ</div>
-                      <div className="font-bold text-sky-300 text-sm">
-                        {ownedStats.stratAtk} / <span className="text-stone-400">{ownedStats.stratDef}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Skill & Đốn Ngộ */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-lg bg-stone-950/80 border border-amber-600/35">
-                      <div className="text-[11px] text-amber-400 font-semibold uppercase">
-                        Kỹ Năng Hiện Tại (100 Sĩ Khí)
-                      </div>
-                      <div className="font-bold text-amber-200 text-sm mt-0.5">{activeSkill.name}</div>
-                      <p className="text-xs text-stone-300 mt-1 leading-relaxed">{activeSkill.description}</p>
-                    </div>
-
-                    <div className="p-3 rounded-lg bg-stone-950/80 border border-purple-500/35 flex flex-col justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] text-purple-300 font-semibold uppercase flex items-center gap-1">
-                          <Flame className="w-3.5 h-3.5" /> Đốn Ngộ Thăng Phẩm
-                        </div>
-                        <div className="font-bold text-purple-200 text-sm mt-0.5">
-                          {def.awakenedSkill.name}
-                        </div>
-                        <p className="text-xs text-stone-400 mt-1">{def.awakenedSkill.description}</p>
-                      </div>
-                      {ownedGeneral.awakened ? (
-                        <div className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
-                          <Check className="w-4 h-4" /> Đã thức tỉnh sức mạnh Đốn Ngộ (+20% toàn chỉ số)
-                        </div>
-                      ) : (
+                      {/* Level Up Buttons */}
+                      <div className="grid grid-cols-2 sm:grid-cols-1 gap-2 shrink-0">
                         <button
                           type="button"
-                          disabled={
-                            ownedGeneral.level < awakenCost.minLevel ||
-                            save.resources.silver < awakenCost.silver ||
-                            save.resources.merit < awakenCost.merit
-                          }
-                          onClick={() => onAwaken(ownedGeneral.generalId)}
-                          className="w-full py-1.5 px-3 rounded-lg text-xs font-bold bg-purple-700 hover:bg-purple-600 disabled:opacity-40 text-white"
+                          disabled={modalGeneral.level >= maxGenLevel || save.resources.merit < lvlCost}
+                          onClick={() => onLevelUp(modalGeneral.generalId, 1)}
+                          className="btn-gold px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1"
                         >
-                          Đốn Ngộ (Lv.{awakenCost.minLevel}+ | {awakenCost.silver.toLocaleString('vi-VN')} Bạc &{' '}
-                          {awakenCost.merit.toLocaleString('vi-VN')} CC)
+                          <ArrowUp className="w-3.5 h-3.5" /> +1 Cấp ({lvlCost.toLocaleString('vi-VN')} CC)
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          disabled={modalGeneral.level >= maxGenLevel || save.resources.merit < lvlCost}
+                          onClick={() => onLevelUp(modalGeneral.generalId, 5)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-800 hover:bg-stone-700 disabled:opacity-40 border border-amber-600/40 text-amber-200"
+                        >
+                          Luyện nhanh +5 Cấp
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 4 Computed Combat Stats Grid */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
+                        <div className="text-stone-400">Binh Lực (HP)</div>
+                        <div className="font-bold text-emerald-300 text-sm">
+                          {modalStats.maxHp.toLocaleString('vi-VN')}
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
+                        <div className="text-stone-400">Vật Công / Thủ</div>
+                        <div className="font-bold text-stone-100 text-sm">
+                          {modalStats.physAtk} / <span className="text-stone-400">{modalStats.physDef}</span>
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
+                        <div className="text-stone-400">Chiến Công / Thủ</div>
+                        <div className="font-bold text-orange-300 text-sm">
+                          {modalStats.tacticsAtk} / <span className="text-stone-400">{modalStats.tacticsDef}</span>
+                        </div>
+                      </div>
+                      <div className="p-2 rounded-lg bg-stone-950/70 border border-stone-800">
+                        <div className="text-stone-400">Mưu Công / Thủ</div>
+                        <div className="font-bold text-sky-300 text-sm">
+                          {modalStats.stratAtk} / <span className="text-stone-400">{modalStats.stratDef}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Skill & Đốn Ngộ */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3 rounded-lg bg-stone-950/80 border border-amber-600/35">
+                        <div className="text-[11px] text-amber-400 font-semibold uppercase">
+                          Kỹ Năng Hiện Tại (100 Sĩ Khí)
+                        </div>
+                        <div className="font-bold text-amber-200 text-sm mt-0.5">{activeSkill.name}</div>
+                        <p className="text-xs text-stone-300 mt-1 leading-relaxed">{activeSkill.description}</p>
+                      </div>
+
+                      <div className="p-3 rounded-lg bg-stone-950/80 border border-purple-500/35 flex flex-col justify-between gap-2">
+                        <div>
+                          <div className="text-[11px] text-purple-300 font-semibold uppercase flex items-center gap-1">
+                            <Flame className="w-3.5 h-3.5" /> Đốn Ngộ Thăng Phẩm
+                          </div>
+                          <div className="font-bold text-purple-200 text-sm mt-0.5">
+                            {def.awakenedSkill.name}
+                          </div>
+                          <p className="text-xs text-stone-400 mt-1">{def.awakenedSkill.description}</p>
+                        </div>
+                        {modalGeneral.awakened ? (
+                          <div className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                            <Check className="w-4 h-4" /> Đã thức tỉnh sức mạnh Đốn Ngộ (+20% toàn chỉ số)
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={
+                              modalGeneral.level < awakenCost.minLevel ||
+                              save.resources.silver < awakenCost.silver ||
+                              save.resources.merit < awakenCost.merit
+                            }
+                            onClick={() => onAwaken(modalGeneral.generalId)}
+                            className="w-full py-1.5 px-3 rounded-lg text-xs font-bold bg-purple-700 hover:bg-purple-600 disabled:opacity-40 text-white"
+                          >
+                            Đốn Ngộ (Lv.{awakenCost.minLevel}+ | {awakenCost.silver.toLocaleString('vi-VN')} Bạc &{' '}
+                            {awakenCost.merit.toLocaleString('vi-VN')} CC)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Troop Switcher */}
+                    <div>
+                      <div className="text-xs font-semibold text-stone-300 mb-2 flex items-center gap-1.5">
+                        <Shield className="w-4 h-4 text-amber-400" /> Binh Chủng (Chuyển binh chủng: 200 Bạc)
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {def.availableTroops.map((tId) => {
+                          const t = TROOPS[tId];
+                          const isCur = modalGeneral.troopType === tId;
+                          return (
+                            <button
+                              key={tId}
+                              type="button"
+                              onClick={() => onChangeTroop(modalGeneral.generalId, tId)}
+                              className={`text-left p-2.5 rounded-lg border text-xs transition-all ${
+                                isCur
+                                  ? 'bg-amber-900/35 border-amber-400 text-amber-100'
+                                  : 'bg-stone-900/70 border-stone-800 text-stone-300 hover:border-stone-600'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between font-bold">
+                                <span>{t.name}</span>
+                                {isCur && <span className="text-[10px] text-amber-300">Đang dùng</span>}
+                              </div>
+                              <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">{t.description}</p>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Troop Switcher */}
-                  <div>
-                    <div className="text-xs font-semibold text-stone-300 mb-2 flex items-center gap-1.5">
-                      <Shield className="w-4 h-4 text-amber-400" /> Binh Chủng (Chuyển binh chủng: 200 Bạc)
+                  {/* 7 Equipment Slots */}
+                  <div className="panel-ancient rounded-xl p-3.5 sm:p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-bold text-amber-200 text-sm flex items-center gap-1.5">
+                        <Swords className="w-4 h-4 text-amber-400 shrink-0" /> 7 Ô Trang Bị
+                      </h4>
+                      <span className="text-[11px] text-stone-400">Giới hạn cường hóa: +{maxEquipLevel}</span>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      {def.availableTroops.map((tId) => {
-                        const t = TROOPS[tId];
-                        const isCur = ownedGeneral.troopType === tId;
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {SLOTS_ORDER.map((slot) => {
+                        const uid = modalGeneral.equipment[slot];
+                        const item = uid ? save.inventory.find((i) => i.uid === uid) : undefined;
+                        const eqDef = item ? EQUIPMENTS[item.defId] : undefined;
+                        const eqQual = eqDef ? QUALITY_META[eqDef.quality] : undefined;
+                        const isOpen = pickingSlot === slot;
+
                         return (
                           <button
-                            key={tId}
+                            key={slot}
                             type="button"
-                            onClick={() => onChangeTroop(ownedGeneral.generalId, tId)}
-                            className={`text-left p-2.5 rounded-lg border text-xs transition-all ${
-                              isCur
-                                ? 'bg-amber-900/35 border-amber-400 text-amber-100'
-                                : 'bg-stone-900/70 border-stone-800 text-stone-300 hover:border-stone-600'
+                            onClick={() => setPickingSlot(isOpen ? null : slot)}
+                            className={`p-2 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[82px] ${
+                              isOpen
+                                ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-950/40'
+                                : eqQual
+                                ? `${eqQual.borderClass} ${eqQual.bgClass}`
+                                : 'border-dashed border-stone-700 bg-stone-950/50 hover:border-stone-500'
                             }`}
                           >
-                            <div className="flex items-center justify-between font-bold">
-                              <span>{t.name}</span>
-                              {isCur && <span className="text-[10px] text-amber-300">Đang dùng</span>}
+                            <div className="text-[10px] uppercase tracking-wide text-stone-400 font-semibold">
+                              {EQUIPMENT_SLOT_LABELS[slot]}
                             </div>
-                            <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">{t.description}</p>
+                            {item && eqDef && eqQual ? (
+                              <div className="mt-1 flex flex-col items-start gap-1">
+                                <div className="flex items-center gap-1.5 w-full">
+                                  <ItemIcon
+                                    defId={eqDef.id}
+                                    name={eqDef.name}
+                                    borderClass={eqQual.borderClass}
+                                    sizeClass="w-8 h-8"
+                                  />
+                                  <div className={`text-[11px] font-bold leading-tight line-clamp-2 ${eqQual.textClass}`}>
+                                    {eqDef.name}
+                                  </div>
+                                </div>
+                                <div className="text-[10px] text-amber-300 font-semibold">
+                                  +{item.level} • {getEquipmentValue(item.defId, item.level)}
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="text-[11px] text-stone-500 mt-2">+ Gắn đồ</div>
+                            )}
                           </button>
                         );
                       })}
                     </div>
-                  </div>
-                </div>
 
-                {/* 7 Equipment Slots */}
-                <div className="panel-ancient rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-amber-200 text-sm flex items-center gap-1.5">
-                      <Swords className="w-4 h-4 text-amber-400" /> 7 Ô Trang Bị (Bấm ô để thay hoặc cường hóa)
-                    </h4>
-                    <span className="text-[11px] text-stone-400">Giới hạn cường hóa: +{maxEquipLevel}</span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                    {SLOTS_ORDER.map((slot) => {
-                      const uid = ownedGeneral.equipment[slot];
-                      const item = uid ? save.inventory.find((i) => i.uid === uid) : undefined;
-                      const eqDef = item ? EQUIPMENTS[item.defId] : undefined;
-                      const eqQual = eqDef ? QUALITY_META[eqDef.quality] : undefined;
-                      const isOpen = pickingSlot === slot;
-
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setPickingSlot(isOpen ? null : slot)}
-                          className={`p-2 rounded-lg border text-left transition-all flex flex-col justify-between min-h-[84px] ${
-                            isOpen
-                              ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-950/40'
-                              : eqQual
-                              ? `${eqQual.borderClass} ${eqQual.bgClass}`
-                              : 'border-dashed border-stone-700 bg-stone-950/50 hover:border-stone-500'
-                          }`}
-                        >
-                          <div className="text-[10px] uppercase tracking-wide text-stone-400 font-semibold">
-                            {EQUIPMENT_SLOT_LABELS[slot]}
-                          </div>
-                          {item && eqDef && eqQual ? (
-                            <div className="mt-1 flex flex-col items-start gap-1">
-                              <div className="flex items-center gap-1.5 w-full">
-                                <ItemIcon
-                                  defId={eqDef.id}
-                                  name={eqDef.name}
-                                  borderClass={eqQual.borderClass}
-                                  sizeClass="w-8 h-8"
-                                />
-                                <div className={`text-[11px] font-bold leading-tight line-clamp-2 ${eqQual.textClass}`}>
-                                  {eqDef.name}
-                                </div>
-                              </div>
-                              <div className="text-[10px] text-amber-300 font-semibold">
-                                +{item.level} • {getEquipmentValue(item.defId, item.level)}
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="text-[11px] text-stone-500 mt-2">+ Gắn đồ</div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Inline Equipment Slot Picker */}
-                  {pickingSlot && (
-                    <div className="p-3 rounded-lg bg-stone-950/90 border border-amber-500/40 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-amber-200">
-                          Chọn trang bị cho ô [{EQUIPMENT_SLOT_LABELS[pickingSlot]}]
-                        </span>
-                        <div className="flex items-center gap-2">
-                          {ownedGeneral.equipment[pickingSlot] && (
+                    {/* Inline Equipment Slot Picker */}
+                    {pickingSlot && (
+                      <div className="p-3 rounded-lg bg-stone-950/90 border border-amber-500/40 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-amber-200">
+                            Chọn trang bị cho ô [{EQUIPMENT_SLOT_LABELS[pickingSlot]}]
+                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {modalGeneral.equipment[pickingSlot] && (
+                              <button
+                                type="button"
+                                onClick={() => onUnequip(modalGeneral.generalId, pickingSlot)}
+                                className="text-xs px-2 py-1 rounded bg-red-950/80 border border-red-600/50 text-red-200 hover:bg-red-900"
+                              >
+                                Tháo ra
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => onUnequip(ownedGeneral.generalId, pickingSlot)}
-                              className="text-xs px-2 py-1 rounded bg-red-950/80 border border-red-600/50 text-red-200 hover:bg-red-900"
+                              onClick={() => setPickingSlot(null)}
+                              className="p-1 text-stone-400 hover:text-stone-100"
                             >
-                              Tháo ra
+                              <X className="w-4 h-4" />
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setPickingSlot(null)}
-                            className="p-1 text-stone-400 hover:text-stone-100"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
+                          </div>
                         </div>
-                      </div>
 
-                      {(() => {
-                        const candidates = save.inventory.filter(
-                          (i) => EQUIPMENTS[i.defId]?.slot === pickingSlot
-                        );
-                        if (candidates.length === 0) {
-                          return (
-                            <p className="text-xs text-stone-400">
-                              Chưa có trang bị loại {EQUIPMENT_SLOT_LABELS[pickingSlot]} trong kho. Hãy đánh phó bản hoặc vào tab "Kho & Lò Rèn" để rèn!
-                            </p>
+                        {(() => {
+                          const candidates = save.inventory.filter(
+                            (i) => EQUIPMENTS[i.defId]?.slot === pickingSlot
                           );
-                        }
-                        return (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
-                            {candidates.map((item) => {
-                              const eqDef = EQUIPMENTS[item.defId];
-                              const eqQual = QUALITY_META[eqDef.quality];
-                              const ownerId = getEquipmentOwner(save, item.uid);
-                              const isEquippedHere = ownerId === ownedGeneral.generalId;
-                              const enhCost = getEnhanceCost(item);
+                          if (candidates.length === 0) {
+                            return (
+                              <p className="text-xs text-stone-400">
+                                Chưa có trang bị loại {EQUIPMENT_SLOT_LABELS[pickingSlot]} trong kho. Hãy đánh phó bản hoặc vào tab "Kho & Lò Rèn" để rèn!
+                              </p>
+                            );
+                          }
+                          return (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
+                              {candidates.map((item) => {
+                                const eqDef = EQUIPMENTS[item.defId];
+                                const eqQual = QUALITY_META[eqDef.quality];
+                                const ownerId = getEquipmentOwner(save, item.uid);
+                                const isEquippedHere = ownerId === modalGeneral.generalId;
+                                const enhCost = getEnhanceCost(item);
 
-                              return (
-                                <div
-                                  key={item.uid}
-                                  className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${eqQual.borderClass} ${eqQual.bgClass}`}
-                                >
-                                  <div className="min-w-0">
-                                    <div className={`text-xs font-bold truncate ${eqQual.textClass}`}>
-                                      {eqDef.name} <span className="text-amber-300">+{item.level}</span>
-                                    </div>
-                                    <div className="text-[11px] text-stone-300">
-                                      +{getEquipmentValue(item.defId, item.level)} {eqDef.statLabel}
-                                    </div>
-                                    {ownerId && (
-                                      <div className="text-[10px] text-stone-400">
-                                        {isEquippedHere ? 'Đang đeo bởi tướng này' : `Đang đeo: ${GENERALS[ownerId]?.name}`}
+                                return (
+                                  <div
+                                    key={item.uid}
+                                    className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 ${eqQual.borderClass} ${eqQual.bgClass}`}
+                                  >
+                                    <div className="min-w-0">
+                                      <div className={`text-xs font-bold truncate ${eqQual.textClass}`}>
+                                        {eqDef.name} <span className="text-amber-300">+{item.level}</span>
                                       </div>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                      type="button"
-                                      disabled={item.level >= maxEquipLevel || save.resources.silver < enhCost}
-                                      onClick={() => onEnhance(item.uid, 1)}
-                                      className="px-2 py-1 rounded text-[11px] font-semibold bg-amber-700 hover:bg-amber-600 disabled:opacity-40 text-white"
-                                      title={`Cường hóa tốn ${enhCost} Bạc`}
-                                    >
-                                      +1 ({enhCost})
-                                    </button>
-                                    {!isEquippedHere && (
+                                      <div className="text-[11px] text-stone-300">
+                                        +{getEquipmentValue(item.defId, item.level)} {eqDef.statLabel}
+                                      </div>
+                                      {ownerId && (
+                                        <div className="text-[10px] text-stone-400">
+                                          {isEquippedHere ? 'Đang đeo bởi tướng này' : `Đang đeo: ${GENERALS[ownerId]?.name}`}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-1.5 shrink-0">
                                       <button
                                         type="button"
-                                        onClick={() => onEquip(ownedGeneral.generalId, item.uid)}
-                                        className="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white"
+                                        disabled={item.level >= maxEquipLevel || save.resources.silver < enhCost}
+                                        onClick={() => onEnhance(item.uid, 1)}
+                                        className="px-2 py-1 rounded text-[11px] font-semibold bg-amber-700 hover:bg-amber-600 disabled:opacity-40 text-white"
+                                        title={`Cường hóa tốn ${enhCost} Bạc`}
                                       >
-                                        Gắn
+                                        +1 ({enhCost})
                                       </button>
-                                    )}
+                                      {!isEquippedHere && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onEquip(modalGeneral.generalId, item.uid)}
+                                          className="px-2.5 py-1 rounded text-[11px] font-bold bg-emerald-700 hover:bg-emerald-600 text-white"
+                                        >
+                                          Gắn
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );

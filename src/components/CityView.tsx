@@ -42,71 +42,55 @@ const BUILDING_ICONS: Record<BuildingId, React.ReactNode> = {
 };
 
 interface BuildingMapConfig {
-  x: number;
-  y: number;
   image: string;
-  sizeClass: string;
+  posClass: string;
   badgeBg: string;
   zClass: string;
 }
 
-// Interactive Town Map coordinates & sprites — locked to 16:9 terrain plots
+// Responsive Town Map coordinates & sprites — tall vertical spread on mobile, balanced on desktop
 const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   main_hall: {
-    x: 50,
-    y: 22,
     image: './assets/buildings/bldg_main_hall.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[50%] top-[15%] w-[34%] max-w-[155px] md:w-[22%] md:max-w-[200px]',
     badgeBg: 'bg-amber-600',
-    zClass: 'z-10 w-[26%]',
+    zClass: 'z-10',
   },
   academy: {
-    x: 21,
-    y: 27,
     image: './assets/buildings/bldg_academy.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[25%] top-[35%] w-[26%] max-w-[120px] md:left-[20%] md:top-[29%] md:w-[16%]',
     badgeBg: 'bg-sky-600',
-    zClass: 'z-10 w-[18%]',
+    zClass: 'z-10',
   },
   tavern: {
-    x: 79,
-    y: 27,
     image: './assets/buildings/bldg_tavern.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[75%] top-[35%] w-[26%] max-w-[120px] md:left-[80%] md:top-[29%] md:w-[16%]',
     badgeBg: 'bg-purple-600',
-    zClass: 'z-10 w-[18%]',
+    zClass: 'z-10',
   },
   barracks: {
-    x: 20,
-    y: 54,
     image: './assets/buildings/bldg_barracks.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[24%] top-[58%] w-[27%] max-w-[125px] md:left-[21%] md:top-[56%] md:w-[17%]',
     badgeBg: 'bg-red-600',
-    zClass: 'z-20 w-[19%]',
+    zClass: 'z-20',
   },
   smithy: {
-    x: 80,
-    y: 54,
     image: './assets/buildings/bldg_smithy.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[76%] top-[58%] w-[26%] max-w-[120px] md:left-[79%] md:top-[56%] md:w-[16%]',
     badgeBg: 'bg-orange-600',
-    zClass: 'z-20 w-[18%]',
+    zClass: 'z-20',
   },
   residence: {
-    x: 33,
-    y: 76,
     image: './assets/buildings/bldg_residence.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[27%] top-[81%] w-[27%] max-w-[125px] md:left-[33%] md:top-[78%] md:w-[17%]',
     badgeBg: 'bg-yellow-600',
-    zClass: 'z-20 w-[19%]',
+    zClass: 'z-20',
   },
   farm: {
-    x: 68,
-    y: 76,
     image: './assets/buildings/bldg_farm.webp',
-    sizeClass: 'w-full',
+    posClass: 'left-[73%] top-[81%] w-[29%] max-w-[135px] md:left-[67%] md:top-[78%] md:w-[19%]',
     badgeBg: 'bg-lime-600',
-    zClass: 'z-20 w-[21%]',
+    zClass: 'z-20',
   },
 };
 
@@ -118,7 +102,7 @@ export const CityView: React.FC<CityViewProps> = ({
   onUpgradeTech,
 }) => {
   const [subTab, setSubTab] = useState<'town' | 'list' | 'academy'>('town');
-  const [selectedBuildingId, setSelectedBuildingId] = useState<BuildingId | null>('main_hall');
+  const [selectedBuildingId, setSelectedBuildingId] = useState<BuildingId | null>(null);
 
   const taxAmount = 450 + save.buildings.residence * 280;
   const foodAmount = 400 + save.buildings.farm * 240;
@@ -143,7 +127,10 @@ export const CityView: React.FC<CityViewProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setSubTab('list')}
+            onClick={() => {
+              setSelectedBuildingId(null);
+              setSubTab('list');
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border transition-colors ${
               subTab === 'list'
                 ? 'bg-amber-600/30 border-amber-400 text-amber-100'
@@ -154,7 +141,10 @@ export const CityView: React.FC<CityViewProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setSubTab('academy')}
+            onClick={() => {
+              setSelectedBuildingId(null);
+              setSubTab('academy');
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 border transition-colors ${
               subTab === 'academy'
                 ? 'bg-sky-600/30 border-sky-400 text-sky-100'
@@ -185,17 +175,17 @@ export const CityView: React.FC<CityViewProps> = ({
 
       {/* ================= TAB 1: HEROES III / NGỌA LONG INTERACTIVE TOWN MAP ================= */}
       {subTab === 'town' && (
-        <div className="space-y-3">
+        <>
           <div
-            className="relative isolate z-0 w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-700/60 shadow-2xl bg-cover bg-center select-none"
+            className="relative isolate z-0 w-full h-[calc(100dvh-195px)] min-h-[480px] max-h-[760px] md:h-[520px] rounded-2xl overflow-hidden border-2 border-amber-700/60 shadow-2xl bg-cover bg-center select-none"
             style={{
               backgroundImage:
                 "radial-gradient(circle at center, rgba(12,10,9,0.06) 0%, rgba(12,10,9,0.42) 100%), url('./assets/buildings/bg_city_terrain.webp')",
             }}
           >
-            {/* Subtle ancient town plaque */}
-            <div className="absolute top-2.5 left-3 z-30 px-2.5 py-1 rounded-lg bg-[#231409]/85 border border-amber-500/50 backdrop-blur-sm text-[11px] font-serif text-amber-200 shadow-lg">
-              Thành Trì Cấp {save.buildings.main_hall} • Bấm trực tiếp vào công trình để nâng cấp
+            {/* Compact Town Level Badge */}
+            <div className="absolute top-2.5 left-2.5 z-30 px-2.5 py-1 rounded-lg bg-[#231409]/85 border border-amber-500/50 backdrop-blur-sm text-[11px] font-sans font-bold text-amber-200 shadow-lg pointer-events-none">
+              Thành Trì Lv.{save.buildings.main_hall}
             </div>
 
             {/* 7 Interactive Transparent Building Sprites */}
@@ -213,8 +203,7 @@ export const CityView: React.FC<CityViewProps> = ({
                   key={b.id}
                   type="button"
                   onClick={() => setSelectedBuildingId(b.id)}
-                  style={{ left: `${cfg.x}%`, top: `${cfg.y}%` }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none transition-all duration-200 ${cfg.zClass} ${
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 group flex flex-col items-center cursor-pointer focus:outline-none transition-all duration-200 ${cfg.posClass} ${cfg.zClass} ${
                     isSelected ? 'z-30' : 'hover:z-30'
                   }`}
                 >
@@ -223,7 +212,7 @@ export const CityView: React.FC<CityViewProps> = ({
                     src={cfg.image}
                     alt={b.name}
                     draggable={false}
-                    className={`${cfg.sizeClass} h-auto object-contain pointer-events-none transition-all duration-200 ${
+                    className={`w-full h-auto object-contain pointer-events-none transition-all duration-200 ${
                       isSelected
                         ? 'drop-shadow-[0_0_12px_rgba(251,191,36,0.9)] scale-105'
                         : 'drop-shadow-[0_8px_10px_rgba(0,0,0,0.75)] group-hover:drop-shadow-[0_0_12px_rgba(251,191,36,0.9)] group-hover:scale-105'
@@ -252,7 +241,7 @@ export const CityView: React.FC<CityViewProps> = ({
                       {b.name}
                     </span>
                     <span
-                      className={`px-1.5 py-0.2 rounded text-[9px] sm:text-[10px] font-black text-white border border-white/25 shadow-sm ${cfg.badgeBg}`}
+                      className={`px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-black leading-none text-white border border-white/25 shadow-sm ${cfg.badgeBg}`}
                     >
                       Lv.{lvl}
                     </span>
@@ -262,119 +251,136 @@ export const CityView: React.FC<CityViewProps> = ({
             })}
           </div>
 
-          {/* Selected Building Inspector Card (compact, directly beneath map) */}
-          {selectedBuilding && (() => {
-            const b = selectedBuilding;
-            const cfg = BUILDING_MAP_CONFIG[b.id];
-            const lvl = save.buildings[b.id];
-            const cost = getBuildingUpgradeCost(b.id, lvl);
-            const isCapped = b.id !== 'main_hall' && lvl >= save.buildings.main_hall;
-            const isMax = lvl >= b.maxLevel;
-            const canAfford = save.resources.silver >= cost;
+          {/* Building Upgrade Popup Modal / Bottom Sheet */}
+          {selectedBuilding &&
+            (() => {
+              const b = selectedBuilding;
+              const cfg = BUILDING_MAP_CONFIG[b.id];
+              const lvl = save.buildings[b.id];
+              const cost = getBuildingUpgradeCost(b.id, lvl);
+              const isCapped = b.id !== 'main_hall' && lvl >= save.buildings.main_hall;
+              const isMax = lvl >= b.maxLevel;
+              const canAfford = save.resources.silver >= cost;
 
-            return (
-              <div className="panel-ancient rounded-xl p-3.5 sm:p-4 border-amber-500/50 space-y-2.5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-12 h-12 rounded-xl bg-stone-950/90 border border-amber-600/50 flex items-center justify-center shrink-0 p-1 overflow-hidden">
-                      <img
-                        src={cfg.image}
-                        alt={b.name}
-                        draggable={false}
-                        className="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-serif font-bold text-base text-amber-100">{b.name}</h3>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-600/25 border border-amber-500/50 text-amber-300">
-                          Cấp {lvl} / {b.maxLevel}
-                        </span>
-                      </div>
-                      <p className="text-xs text-stone-400 mt-0.5">{b.description}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBuildingId(null)}
-                    className="p-1 rounded-lg text-stone-500 hover:text-stone-200 hover:bg-stone-800"
-                    title="Đóng"
+              return (
+                <div
+                  className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+                  onClick={() => setSelectedBuildingId(null)}
+                >
+                  <div
+                    className="panel-ancient w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 border-t-2 sm:border-2 border-amber-500/60 shadow-2xl space-y-3.5"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="px-3 py-2 rounded-lg bg-stone-950/80 border border-stone-800 text-emerald-300">
-                    <span className="text-stone-400">Hiện tại: </span>
-                    <strong>{b.effectText(lvl)}</strong>
-                  </div>
-                  {!isMax && (
-                    <div className="px-3 py-2 rounded-lg bg-stone-950/80 border border-amber-800/40 text-amber-200">
-                      <span className="text-stone-400">Cấp kế (Lv.{lvl + 1}): </span>
-                      <strong>{b.effectText(lvl + 1)}</strong>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <div className="text-xs">
-                    {isMax ? (
-                      <span className="text-amber-400 font-bold">Đã đạt cấp tối đa</span>
-                    ) : (
-                      <span className={canAfford ? 'text-amber-300 font-bold' : 'text-red-400 font-bold'}>
-                        Chi phí nâng cấp: {cost.toLocaleString('vi-VN')} Bạc
-                      </span>
-                    )}
-                    {isCapped && !isMax && (
-                      <div className="text-[11px] text-orange-400 mt-0.5">
-                        Cần nâng Phủ Thành Chủ lên Lv.{lvl + 1} trước
+                    {/* Header: Thumbnail + Title + Level + Close */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-14 h-14 rounded-xl bg-stone-950/90 border border-amber-600/50 flex items-center justify-center shrink-0 p-1.5 overflow-hidden">
+                          <img
+                            src={cfg.image}
+                            alt={b.name}
+                            draggable={false}
+                            className="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-serif font-bold text-lg text-amber-100">{b.name}</h3>
+                            <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-600/25 border border-amber-500/50 text-amber-300">
+                              Cấp {lvl} / {b.maxLevel}
+                            </span>
+                          </div>
+                          <p className="text-xs text-stone-400 mt-1">{b.description}</p>
+                        </div>
                       </div>
-                    )}
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBuildingId(null)}
+                        className="p-1.5 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-stone-800/90 transition-colors shrink-0"
+                        title="Đóng"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    {b.id === 'academy' && (
+                    {/* Current & Next Level Effects */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="px-3 py-2.5 rounded-lg bg-stone-950/85 border border-stone-800 text-emerald-300">
+                        <div className="text-[11px] text-stone-400 mb-0.5">Hiệu quả hiện tại</div>
+                        <strong className="text-xs sm:text-sm">{b.effectText(lvl)}</strong>
+                      </div>
+                      {!isMax && (
+                        <div className="px-3 py-2.5 rounded-lg bg-stone-950/85 border border-amber-800/50 text-amber-200">
+                          <div className="text-[11px] text-stone-400 mb-0.5">Cấp kế tiếp (Lv.{lvl + 1})</div>
+                          <strong className="text-xs sm:text-sm">{b.effectText(lvl + 1)}</strong>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Upgrade Cost / Cap Notice */}
+                    <div className="px-3 py-2 rounded-lg bg-stone-950/70 border border-stone-800/90 text-xs">
+                      {isMax ? (
+                        <span className="text-amber-400 font-bold">Đã đạt cấp tối đa</span>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="text-stone-400">Chi phí nâng cấp:</span>
+                          <span className={canAfford ? 'text-amber-300 font-bold' : 'text-red-400 font-bold'}>
+                            {cost.toLocaleString('vi-VN')} Bạc
+                          </span>
+                        </div>
+                      )}
+                      {isCapped && !isMax && (
+                        <div className="text-[11px] text-orange-400 font-medium mt-1">
+                          Cần nâng Phủ Thành Chủ lên Lv.{lvl + 1} trước
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Quick Actions + Upgrade Button */}
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      {b.id === 'academy' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedBuildingId(null);
+                            setSubTab('academy');
+                          }}
+                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-sky-800 hover:bg-sky-700 border border-sky-500/70 text-sky-50 flex items-center gap-1.5 active:scale-95 transition-transform"
+                        >
+                          <FlaskConical className="w-4 h-4" /> Mở Nghiên Cứu
+                        </button>
+                      )}
+                      {b.id === 'residence' && (
+                        <button
+                          type="button"
+                          onClick={onCollectTax}
+                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-800 hover:bg-amber-700 border border-amber-500/70 text-amber-50 flex items-center gap-1.5 active:scale-95 transition-transform"
+                        >
+                          <Coins className="w-4 h-4" /> Thu Thuế
+                        </button>
+                      )}
+                      {b.id === 'farm' && (
+                        <button
+                          type="button"
+                          onClick={onHarvestFood}
+                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/70 text-emerald-50 flex items-center gap-1.5 active:scale-95 transition-transform"
+                        >
+                          <Wheat className="w-4 h-4" /> Thu Hoạch
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setSubTab('academy')}
-                        className="px-3 py-2 rounded-lg text-xs font-bold bg-sky-800 hover:bg-sky-700 border border-sky-500/70 text-sky-50 flex items-center gap-1"
+                        disabled={isMax || isCapped || !canAfford}
+                        onClick={() => onUpgradeBuilding(b.id)}
+                        className="btn-gold flex-1 sm:flex-initial justify-center px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-1.5 active:scale-95 transition-transform"
                       >
-                        <FlaskConical className="w-3.5 h-3.5" /> Mở Nghiên Cứu
+                        <ArrowUpCircle className="w-4 h-4" /> Nâng Cấp
                       </button>
-                    )}
-                    {b.id === 'residence' && (
-                      <button
-                        type="button"
-                        onClick={onCollectTax}
-                        className="px-3 py-2 rounded-lg text-xs font-bold bg-amber-800 hover:bg-amber-700 border border-amber-500/70 text-amber-50 flex items-center gap-1"
-                      >
-                        <Coins className="w-3.5 h-3.5" /> Thu Thuế
-                      </button>
-                    )}
-                    {b.id === 'farm' && (
-                      <button
-                        type="button"
-                        onClick={onHarvestFood}
-                        className="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/70 text-emerald-50 flex items-center gap-1"
-                      >
-                        <Wheat className="w-3.5 h-3.5" /> Thu Hoạch
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      disabled={isMax || isCapped || !canAfford}
-                      onClick={() => onUpgradeBuilding(b.id)}
-                      className="btn-gold px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5"
-                    >
-                      <ArrowUpCircle className="w-4 h-4" /> Nâng Cấp
-                    </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })()}
-        </div>
+              );
+            })()}
+        </>
       )}
 
       {/* ================= TAB 2: CLASSIC LIST VIEW ================= */}

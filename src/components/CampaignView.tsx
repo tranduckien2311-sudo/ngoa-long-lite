@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Castle,
   ChevronRight,
@@ -13,6 +13,7 @@ import {
   Star,
   Swords,
   Trophy,
+  X,
 } from 'lucide-react';
 import { ALL_STAGES, CAMPAIGNS, generateTowerStage } from '../data/campaigns';
 import { EQUIPMENTS } from '../data/equipment';
@@ -124,7 +125,7 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
   const [mode, setMode] = useState<'campaign' | 'tower'>('campaign');
   const [campaignLayout, setCampaignLayout] = useState<'map' | 'list'>('map');
   const [chapterIdx, setChapterIdx] = useState<number>(0);
-  const [selectedStageId, setSelectedStageId] = useState<string>(CAMPAIGNS[0].stages[0].id);
+  const [modalStageId, setModalStageId] = useState<string | null>(null);
   const [towerViewFloor, setTowerViewFloor] = useState<number>(save.towerFloor + 1);
 
   const teamPower = computeTeamPower(save);
@@ -138,62 +139,78 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
   };
 
   const handleSelectChapter = (idx: number): void => {
-    const nextChapter = CAMPAIGNS[idx];
     setChapterIdx(idx);
-    const nextPlayable =
-      nextChapter.stages.find((st) => isStageUnlocked(st.id) && !save.clearedStages[st.id]) ??
-      nextChapter.stages[0];
-    setSelectedStageId(nextPlayable.id);
+    setModalStageId(null);
   };
 
-  const selectedStage: StageDef = useMemo(() => {
-    if (mode === 'tower') {
-      return generateTowerStage(Math.max(1, towerViewFloor));
-    }
-    return chapter.stages.find((s) => s.id === selectedStageId) ?? chapter.stages[0];
-  }, [mode, towerViewFloor, chapter, selectedStageId]);
+  const modalStage: StageDef | null = useMemo(() => {
+    if (!modalStageId) return null;
+    return chapter.stages.find((s) => s.id === modalStageId) ?? null;
+  }, [chapter, modalStageId]);
+
+  const towerStage: StageDef = useMemo(
+    () => generateTowerStage(Math.max(1, towerViewFloor)),
+    [towerViewFloor],
+  );
+
+  useEffect(() => {
+    if (!modalStageId) return;
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setModalStageId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modalStageId]);
 
   const deployedCount = Object.values(save.formation.slots).filter(Boolean).length;
 
   return (
-    <div className="space-y-4">
-      {/* Mode Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-2.5 sm:space-y-3">
+      {/* Compact Top Bar: Mode Switcher + Map/List Toggle + Team Power */}
+      <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setMode('campaign')}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors ${
+            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors ${
               mode === 'campaign'
                 ? 'bg-red-700/35 border-red-500 text-red-100'
                 : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
             }`}
           >
-            <MapIcon className="w-4 h-4" /> Phó Bản Tam Quốc
+            <MapIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="sm:hidden">Phó Bản</span>
+            <span className="hidden sm:inline">Phó Bản Tam Quốc</span>
           </button>
+
           <button
             type="button"
             onClick={() => {
               setMode('tower');
+              setModalStageId(null);
               setTowerViewFloor(save.towerFloor + 1);
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors ${
+            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors ${
               mode === 'tower'
                 ? 'bg-purple-700/35 border-purple-500 text-purple-100'
                 : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
             }`}
           >
-            <Trophy className="w-4 h-4" /> Tháp Thí Luyện (Tầng {save.towerFloor + 1})
+            <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span className="sm:hidden">Tháp (T.{save.towerFloor + 1})</span>
+            <span className="hidden sm:inline">
+              Tháp Thí Luyện (Tầng {save.towerFloor + 1})
+            </span>
           </button>
-        </div>
 
-        <div className="flex items-center gap-2">
           {mode === 'campaign' && (
             <div className="inline-flex rounded-lg bg-stone-900 border border-stone-800 p-0.5">
               <button
                 type="button"
                 onClick={() => setCampaignLayout('map')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition-colors ${
                   campaignLayout === 'map'
                     ? 'bg-amber-600/30 text-amber-200 border border-amber-500/40'
                     : 'text-stone-400 hover:text-stone-200'
@@ -204,7 +221,7 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
               <button
                 type="button"
                 onClick={() => setCampaignLayout('list')}
-                className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1 transition-colors ${
+                className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold flex items-center gap-1 transition-colors ${
                   campaignLayout === 'list'
                     ? 'bg-amber-600/30 text-amber-200 border border-amber-500/40'
                     : 'text-stone-400 hover:text-stone-200'
@@ -214,41 +231,46 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
               </button>
             </div>
           )}
+        </div>
 
-          <div className="text-xs text-stone-300 px-3 py-1.5 rounded-lg bg-stone-900 border border-amber-500/35">
-            Lực Chiến: <strong className="text-amber-300">{teamPower.toLocaleString('vi-VN')}</strong>
-          </div>
+        <div className="text-[11px] sm:text-xs text-stone-300 px-2.5 py-1.5 rounded-lg bg-stone-900 border border-amber-500/35 shrink-0">
+          <span className="hidden sm:inline">Lực Chiến: </span>
+          <span className="sm:hidden">LC: </span>
+          <strong className="text-amber-300">{teamPower.toLocaleString('vi-VN')}</strong>
         </div>
       </div>
 
       {mode === 'campaign' ? (
-        <div className="space-y-4">
-          {/* Chapter Selector */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="space-y-2.5 sm:space-y-3">
+          {/* Compact Single-Row Horizontal Scrollable Chapter Strip */}
+          <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
             {CAMPAIGNS.map((ch, idx) => {
               const clearedInCh = ch.stages.filter((s) => Boolean(save.clearedStages[s.id])).length;
+              const allCleared = clearedInCh === ch.stages.length;
               const active = idx === chapterIdx;
               return (
                 <button
                   key={ch.id}
                   type="button"
                   onClick={() => handleSelectChapter(idx)}
-                  className={`p-3 rounded-xl border text-left transition-all ${
+                  className={`shrink-0 w-[144px] sm:w-[168px] px-2.5 py-1.5 rounded-xl border text-left transition-all ${
                     active
-                      ? 'bg-amber-950/45 border-amber-400 ring-1 ring-amber-400/40'
+                      ? 'bg-amber-950/55 border-amber-400 ring-1 ring-amber-400/40 shadow-md'
                       : 'bg-stone-900/80 border-stone-800 hover:border-stone-600'
                   }`}
                 >
-                  <div className="text-[10px] text-amber-400 font-semibold">{ch.era}</div>
-                  <div className="font-serif font-bold text-xs sm:text-sm text-stone-100 mt-0.5 line-clamp-1">
-                    {ch.name}
-                  </div>
-                  <div className="text-[11px] text-stone-400 mt-1">
-                    Tiến độ:{' '}
-                    <strong className="text-emerald-300">
+                  <div className="flex items-center justify-between gap-1 text-[10px]">
+                    <span className="text-amber-400 font-semibold truncate">{ch.era}</span>
+                    <span
+                      className={`font-bold shrink-0 ${
+                        allCleared ? 'text-emerald-400' : 'text-stone-400'
+                      }`}
+                    >
                       {clearedInCh}/{ch.stages.length}
-                    </strong>{' '}
-                    ải
+                    </span>
+                  </div>
+                  <div className="font-serif font-bold text-xs text-stone-100 mt-0.5 truncate">
+                    {ch.name}
                   </div>
                 </button>
               );
@@ -256,64 +278,71 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
           </div>
 
           {campaignLayout === 'map' ? (
-            <div className="space-y-4">
-              {/* Interactive Campaign Marching Map */}
-              <CampaignMarchMap
-                chapterIdx={chapterIdx}
-                chapterEra={chapter.era}
-                chapterName={chapter.name}
-                chapterDescription={chapter.description}
-                stages={chapter.stages}
-                clearedStages={save.clearedStages}
-                selectedStageId={selectedStage.id}
-                isStageUnlocked={isStageUnlocked}
-                onSelectStage={setSelectedStageId}
-              />
-
-              {/* Stage Detail Card right below the map */}
-              <StageDetailCard
-                stage={selectedStage}
-                teamPower={teamPower}
-                deployedCount={deployedCount}
-                unlocked={isStageUnlocked(selectedStage.id)}
-                onStart={() => onStartBattle(selectedStage)}
-              />
-            </div>
+            /* Spacious Full-Focus Interactive Campaign Marching Map */
+            <CampaignMarchMap
+              chapterIdx={chapterIdx}
+              chapterEra={chapter.era}
+              chapterName={chapter.name}
+              chapterDescription={chapter.description}
+              stages={chapter.stages}
+              clearedStages={save.clearedStages}
+              selectedStageId={modalStageId}
+              isStageUnlocked={isStageUnlocked}
+              onSelectStage={setModalStageId}
+            />
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              {/* Stage List Mode */}
-              <div className="lg:col-span-5 space-y-2">
-                <div className="panel-ancient rounded-xl p-3">
-                  <div className="font-serif font-bold text-amber-200 text-sm">{chapter.name}</div>
-                  <p className="text-xs text-stone-400 mt-1">{chapter.description}</p>
+            /* Compact Stage List Mode (tapping opens StageDetailCard popup) */
+            <div className="space-y-2.5">
+              <div className="panel-ancient rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] text-amber-400 font-semibold uppercase tracking-wide">
+                    {chapter.era}
+                  </div>
+                  <div className="font-serif font-bold text-amber-200 text-sm sm:text-base truncate">
+                    {chapter.name}
+                  </div>
+                  <p className="text-xs text-stone-400 mt-0.5 line-clamp-2">
+                    {chapter.description}
+                  </p>
                 </div>
+                <span className="text-[11px] text-stone-400 shrink-0">
+                  Chạm vào ải để xem đội hình &amp; xuất chiến
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {chapter.stages.map((st, idx) => {
                   const stars = save.clearedStages[st.id] ?? 0;
                   const unlocked = isStageUnlocked(st.id);
-                  const selected = selectedStage.id === st.id;
+                  const selected = modalStageId === st.id;
                   const isBoss = idx === chapter.stages.length - 1;
 
                   return (
                     <button
                       key={st.id}
                       type="button"
-                      onClick={() => setSelectedStageId(st.id)}
+                      onClick={() => setModalStageId(st.id)}
                       className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
                         selected
                           ? 'bg-red-950/40 border-amber-400 ring-1 ring-amber-400/40'
                           : unlocked
-                          ? 'bg-stone-900/80 border-stone-800 hover:border-stone-600'
-                          : 'bg-stone-950/50 border-stone-900 opacity-60'
+                          ? 'bg-stone-900/80 border-stone-800 hover:border-amber-500/60'
+                          : 'bg-stone-950/50 border-stone-900 opacity-65 hover:opacity-85'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 shrink-0">
+                            {idx + 1}
+                          </span>
                           {!unlocked && <Lock className="w-3.5 h-3.5 text-stone-500 shrink-0" />}
                           {isBoss && <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
-                          <span className="font-bold text-sm text-stone-100 truncate">{st.name}</span>
+                          <span className="font-bold text-sm text-stone-100 truncate">
+                            {st.name}
+                          </span>
                         </div>
-                        <div className="text-[11px] text-stone-400 mt-0.5 flex items-center gap-2">
-                          <span>Đề xuất LC: {st.recommendedPower.toLocaleString('vi-VN')}</span>
+                        <div className="text-[11px] text-stone-400 mt-1 flex items-center gap-2">
+                          <span>LC: {st.recommendedPower.toLocaleString('vi-VN')}</span>
                           <span>•</span>
                           <span className="truncate">Thủ lĩnh: {st.bossName}</span>
                         </div>
@@ -333,14 +362,33 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
                   );
                 })}
               </div>
+            </div>
+          )}
 
-              <div className="lg:col-span-7">
+          {/* Stage Detail Modal / Bottom Sheet */}
+          {modalStage && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Chi tiết ải ${modalStage.name}`}
+              onClick={() => setModalStageId(null)}
+              className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full sm:max-w-2xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl"
+              >
                 <StageDetailCard
-                  stage={selectedStage}
+                  stage={modalStage}
                   teamPower={teamPower}
                   deployedCount={deployedCount}
-                  unlocked={isStageUnlocked(selectedStage.id)}
-                  onStart={() => onStartBattle(selectedStage)}
+                  unlocked={isStageUnlocked(modalStage.id)}
+                  onClose={() => setModalStageId(null)}
+                  onStart={() => {
+                    const targetStage = modalStage;
+                    setModalStageId(null);
+                    onStartBattle(targetStage);
+                  }}
                 />
               </div>
             </div>
@@ -366,66 +414,71 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
                   </h3>
                 </div>
                 <p className="text-xs text-stone-300 mt-0.5">
-                  Kỷ lục hiện tại: <strong className="text-amber-300">Tầng {save.towerFloor}</strong> • Mỗi 5 tầng gặp Thủ Lĩnh
+                  Kỷ lục hiện tại:{' '}
+                  <strong className="text-amber-300">Tầng {save.towerFloor}</strong> • Mỗi 5 tầng
+                  gặp Thủ Lĩnh
                 </p>
               </div>
             </div>
 
             <div className="p-3.5 space-y-3 flex-1 flex flex-col">
               <p className="text-xs text-stone-300 leading-relaxed">
-                Mỗi tầng Tháp sinh đội hình địch cố định để Chúa Công nghiên cứu trận pháp khắc chế và chinh phục rương thưởng lớn.
+                Mỗi tầng Tháp sinh đội hình địch cố định để Chúa Công nghiên cứu trận pháp khắc chế
+                và chinh phục rương thưởng lớn.
               </p>
 
               <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-                {Array.from({ length: Math.max(8, save.towerFloor + 4) }, (_, i) => i + 1).map((fl) => {
-                  const cleared = fl <= save.towerFloor;
-                  const unlocked = save.sandboxMode || fl <= save.towerFloor + 1;
-                  const isBoss = fl % 5 === 0;
-                  const selected = towerViewFloor === fl;
+                {Array.from({ length: Math.max(8, save.towerFloor + 4) }, (_, i) => i + 1).map(
+                  (fl) => {
+                    const cleared = fl <= save.towerFloor;
+                    const unlocked = save.sandboxMode || fl <= save.towerFloor + 1;
+                    const isBoss = fl % 5 === 0;
+                    const selected = towerViewFloor === fl;
 
-                  return (
-                    <button
-                      key={fl}
-                      type="button"
-                      onClick={() => setTowerViewFloor(fl)}
-                      className={`w-full px-3 py-2 rounded-lg border text-left flex items-center justify-between text-xs transition-all ${
-                        selected
-                          ? 'bg-purple-950/50 border-amber-400 text-amber-100'
-                          : unlocked
-                          ? 'bg-stone-900/80 border-stone-800 text-stone-200 hover:border-stone-600'
-                          : 'bg-stone-950/50 border-stone-900 text-stone-500'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 font-semibold">
-                        {!unlocked && <Lock className="w-3.5 h-3.5" />}
-                        {isBoss && <Crown className="w-3.5 h-3.5 text-amber-400" />}
-                        Tầng {fl} {isBoss ? '— Thủ Lĩnh' : ''}
-                      </span>
-                      <span
-                        className={
-                          cleared
-                            ? 'text-emerald-400 font-semibold'
+                    return (
+                      <button
+                        key={fl}
+                        type="button"
+                        onClick={() => setTowerViewFloor(fl)}
+                        className={`w-full px-3 py-2 rounded-lg border text-left flex items-center justify-between text-xs transition-all ${
+                          selected
+                            ? 'bg-purple-950/50 border-amber-400 text-amber-100'
                             : unlocked
-                            ? 'text-amber-300'
-                            : 'text-stone-600'
-                        }
+                            ? 'bg-stone-900/80 border-stone-800 text-stone-200 hover:border-stone-600'
+                            : 'bg-stone-950/50 border-stone-900 text-stone-500'
+                        }`}
                       >
-                        {cleared ? 'Đã vượt' : unlocked ? 'Có thể đánh' : 'Khóa'}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span className="flex items-center gap-2 font-semibold">
+                          {!unlocked && <Lock className="w-3.5 h-3.5" />}
+                          {isBoss && <Crown className="w-3.5 h-3.5 text-amber-400" />}
+                          Tầng {fl} {isBoss ? '— Thủ Lĩnh' : ''}
+                        </span>
+                        <span
+                          className={
+                            cleared
+                              ? 'text-emerald-400 font-semibold'
+                              : unlocked
+                              ? 'text-amber-300'
+                              : 'text-stone-600'
+                          }
+                        >
+                          {cleared ? 'Đã vượt' : unlocked ? 'Có thể đánh' : 'Khóa'}
+                        </span>
+                      </button>
+                    );
+                  },
+                )}
               </div>
             </div>
           </div>
 
           <div className="lg:col-span-7">
             <StageDetailCard
-              stage={selectedStage}
+              stage={towerStage}
               teamPower={teamPower}
               deployedCount={deployedCount}
               unlocked={save.sandboxMode || towerViewFloor <= save.towerFloor + 1}
-              onStart={() => onStartBattle(selectedStage)}
+              onStart={() => onStartBattle(towerStage)}
             />
           </div>
         </div>
@@ -441,7 +494,7 @@ interface CampaignMarchMapProps {
   chapterDescription: string;
   stages: StageDef[];
   clearedStages: Record<string, number>;
-  selectedStageId: string;
+  selectedStageId: string | null;
   isStageUnlocked: (stageId: string) => boolean;
   onSelectStage: (stageId: string) => void;
 }
@@ -468,7 +521,7 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
   }, [stages, clearedStages, isStageUnlocked]);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-amber-500/40 shadow-2xl h-[310px] sm:h-[350px] select-none bg-stone-950">
+    <div className="relative rounded-2xl overflow-hidden border border-amber-500/40 shadow-2xl h-[calc(100dvh-250px)] min-h-[380px] max-h-[580px] md:h-[460px] select-none bg-stone-950">
       {/* Ancient Tactical Map Background */}
       <img
         src="./assets/bg_campaign_map.webp"
@@ -476,12 +529,12 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
         className="absolute inset-0 w-full h-full object-cover object-center"
       />
       {/* Warm Vignette Overlay for High Contrast */}
-      <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/45 to-stone-950/80" />
+      <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/40 to-stone-950/80" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(12,10,9,0.68)_100%)]" />
 
       {/* Top Scroll Header Overlay */}
       <div className="relative z-20 px-3.5 pt-3 flex items-start justify-between gap-2 pointer-events-none">
-        <div className="min-w-0 bg-stone-950/70 backdrop-blur-sm border border-amber-500/30 rounded-lg px-2.5 py-1.5 max-w-[75%]">
+        <div className="min-w-0 bg-stone-950/70 backdrop-blur-sm border border-amber-500/30 rounded-lg px-2.5 py-1.5 max-w-[78%]">
           <div className="flex items-center gap-1.5 text-[10px] text-amber-400 font-semibold uppercase tracking-wide">
             <Compass className="w-3 h-3 shrink-0" />
             <span className="truncate">{chapterEra}</span>
@@ -678,7 +731,7 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
 
               {/* Compact Stage Name Plate */}
               <div
-                className={`mt-1.5 px-1.5 sm:px-2 py-0.5 rounded-md border backdrop-blur-sm max-w-[76px] sm:max-w-[128px] transition-colors ${
+                className={`mt-1.5 px-1.5 sm:px-2 py-0.5 rounded-md border backdrop-blur-sm max-w-[82px] sm:max-w-[136px] transition-colors ${
                   isSelected
                     ? 'bg-amber-950/95 border-amber-400 text-amber-100 shadow-lg'
                     : unlocked
@@ -696,9 +749,9 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
       </div>
 
       {/* Subtle Bottom Instruction Bar */}
-      <div className="absolute bottom-2 right-3 z-20 pointer-events-none">
-        <span className="text-[10px] text-stone-300/85 bg-stone-950/70 px-2 py-0.5 rounded border border-stone-700/60">
-          Chạm điểm mốc để xem địch &amp; xuất chiến
+      <div className="absolute bottom-2.5 right-3 z-20 pointer-events-none">
+        <span className="text-[10px] text-stone-300/90 bg-stone-950/75 px-2 py-0.5 rounded border border-stone-700/60">
+          Chạm điểm mốc để mở chi tiết &amp; xuất chiến
         </span>
       </div>
     </div>
@@ -711,6 +764,7 @@ interface StageDetailCardProps {
   deployedCount: number;
   unlocked: boolean;
   onStart: () => void;
+  onClose?: () => void;
 }
 
 const StageDetailCard: React.FC<StageDetailCardProps> = ({
@@ -719,20 +773,33 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
   deployedCount,
   unlocked,
   onStart,
+  onClose,
 }) => {
   const enemyBySlot = new Map(stage.enemies.map((e) => [e.slot, e]));
   const powerRatio = teamPower / Math.max(1, stage.recommendedPower);
 
   return (
-    <div className="panel-ancient rounded-xl p-3.5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div
+      className={`panel-ancient p-3.5 sm:p-4 space-y-3 ${
+        onClose ? 'rounded-t-2xl sm:rounded-2xl border-amber-500/40' : 'rounded-xl'
+      }`}
+    >
+      {/* Mobile Bottom Sheet Handle */}
+      {onClose && (
+        <div className="sm:hidden flex justify-center -mt-1 pb-0.5">
+          <div className="w-10 h-1 rounded-full bg-stone-600/80" />
+        </div>
+      )}
+
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <h3 className="text-base sm:text-lg font-serif font-bold text-amber-200 truncate">
             {stage.name}
           </h3>
-          <p className="text-xs text-stone-400 mt-0.5 line-clamp-1">{stage.description}</p>
+          <p className="text-xs text-stone-400 mt-0.5 line-clamp-2">{stage.description}</p>
         </div>
-        <div className="flex items-center gap-2.5 shrink-0">
+
+        <div className="flex items-center gap-2 shrink-0">
           <div className="text-right">
             <div className="text-[10px] uppercase text-stone-400">LC Đề Xuất</div>
             <div
@@ -747,7 +814,8 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
               {stage.recommendedPower.toLocaleString('vi-VN')}
             </div>
           </div>
-          {deployedCount > 0 && (
+
+          {!onClose && deployedCount > 0 && (
             <button
               type="button"
               disabled={!unlocked}
@@ -757,19 +825,30 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
               <Swords className="w-4 h-4" /> Xuất Chiến
             </button>
           )}
+
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng chi tiết ải"
+              className="p-1.5 rounded-lg bg-stone-900/90 border border-stone-700 text-stone-300 hover:text-amber-200 hover:border-amber-500/60 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Enemy 9-slot Preview */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-red-300 font-semibold flex items-center gap-1.5">
-            <Shield className="w-4 h-4" /> Trận Hình Địch: {FORMATIONS[stage.formationId].name}
+        <div className="flex items-center justify-between text-xs gap-2">
+          <span className="text-red-300 font-semibold flex items-center gap-1.5 truncate">
+            <Shield className="w-4 h-4 shrink-0" /> Trận Hình Địch: {FORMATIONS[stage.formationId].name}
           </span>
-          <span className="text-[11px] text-stone-400">← Cột trái là Tiền quân địch</span>
+          <span className="text-[11px] text-stone-400 shrink-0">← Cột trái là Tiền quân</span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {ENEMY_GRID_PREVIEW.map((slot) => {
             const enemy = enemyBySlot.get(slot);
             if (!enemy) {
@@ -789,7 +868,7 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
               <div
                 key={slot}
                 title={`${activeSkill.name}: ${activeSkill.description}`}
-                className="min-h-[76px] rounded-lg bg-red-950/40 border border-red-700/50 p-1.5 flex items-center gap-2 hover:border-amber-400/60 transition-colors"
+                className="min-h-[74px] rounded-lg bg-red-950/40 border border-red-700/50 p-1.5 flex items-center gap-1.5 sm:gap-2 hover:border-amber-400/60 transition-colors"
               >
                 <GeneralAvatar
                   generalId={def.id}
@@ -797,18 +876,18 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
                   avatarChar={def.avatarChar}
                   accentColor={def.accentColor}
                   borderClass="border-red-500/60"
-                  sizeClass="w-10 h-10"
-                  textClass="text-sm"
+                  sizeClass="w-9 h-9 sm:w-10 sm:h-10"
+                  textClass="text-xs sm:text-sm"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="text-[11px] font-bold text-red-100 truncate">
                     {enemy.name ?? def.name}
                   </div>
                   <div className="text-[10px] text-stone-400 flex items-center gap-1">
-                    <span>{troop.shortName}</span>
+                    <span className="truncate">{troop.shortName}</span>
                     <span>•</span>
                     <span>Lv.{enemy.level}</span>
-                    {enemy.awakened && <Flame className="w-3 h-3 text-amber-400" />}
+                    {enemy.awakened && <Flame className="w-3 h-3 text-amber-400 shrink-0" />}
                   </div>
                   <div className="text-[10px] text-amber-300/95 truncate mt-0.5 font-medium">
                     ⚡ {activeSkill.name}
@@ -821,11 +900,11 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
       </div>
 
       {/* Rewards */}
-      <div className="p-3 rounded-lg bg-stone-950/75 border border-stone-800 space-y-1.5">
+      <div className="p-2.5 sm:p-3 rounded-lg bg-stone-950/75 border border-stone-800 space-y-1.5">
         <div className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
           <Gift className="w-4 h-4" /> Chiến Lợi Phẩm (Thắng lần đầu +25%)
         </div>
-        <div className="flex flex-wrap gap-3 text-xs text-stone-200">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-stone-200">
           <span>
             Bạc:{' '}
             <strong className="text-amber-300">
@@ -864,7 +943,7 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
       </div>
 
       {/* Launch Button */}
-      <div className="pt-1">
+      <div className="pt-0.5">
         {deployedCount === 0 ? (
           <div className="text-xs text-red-400 text-center py-2">
             Bạn chưa xếp võ tướng nào vào Trận Hình 9 Ô!
@@ -874,10 +953,10 @@ const StageDetailCard: React.FC<StageDetailCardProps> = ({
             type="button"
             disabled={!unlocked}
             onClick={onStart}
-            className="btn-crimson w-full py-3 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-transform active:scale-[0.99] disabled:opacity-50"
+            className="btn-crimson w-full py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-[0.99] disabled:opacity-50"
           >
             <Swords className="w-5 h-5" />{' '}
-            {unlocked ? 'XUẤT CHIẾN NGAY!' : 'Chưa Mở Khóa Ải Này'}
+            {unlocked ? 'Xuất Chiến' : 'Chưa Mở Khóa Ải Này'}
           </button>
         )}
       </div>

@@ -272,86 +272,57 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
     const conqueredCount = currentRank <= 20 ? 21 - currentRank : 0;
 
     return (
-      <div className="space-y-4">
-        {/* Player Arena Banner */}
-        <div className="relative overflow-hidden rounded-xl border border-amber-500/40 bg-gradient-to-br from-red-950/60 via-stone-900 to-amber-950/40 p-4 shadow-lg">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-400/60 bg-gradient-to-br from-amber-500/30 to-red-800/40 shadow-inner">
-                {currentRank <= 20 ? (
-                  <Crown className="h-6 w-6 text-amber-300" />
-                ) : (
-                  <Trophy className="h-6 w-6 text-stone-300" />
-                )}
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-amber-200">
-                    Lôi Đài Xếp Hạng Tam Quốc
-                  </h3>
-                  {currentRank <= 20 ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-gradient-to-r from-amber-500/30 to-yellow-500/20 px-2.5 py-0.5 text-xs font-extrabold text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.35)]">
-                      <Crown className="h-3.5 w-3.5 text-amber-300" />
-                      Hạng #{currentRank}
-                    </span>
-                  ) : (
-                    <span className="rounded-full border border-stone-600 bg-stone-800/80 px-2.5 py-0.5 text-xs font-semibold text-stone-300">
-                      Chưa Xếp Hạng (#21+)
-                    </span>
-                  )}
-                </div>
-                <p className="mt-0.5 text-xs text-stone-400">
-                  Khiêu chiến 20 danh tướng từ Hạng 20 đến Thiên Hạ Đệ Nhất Lữ Bố • Không tốn Lương Thảo.
-                </p>
-              </div>
+      <div className="space-y-2">
+        {/* Compact 2-Line Arena Banner */}
+        <div className="rounded-xl border border-amber-500/40 bg-gradient-to-r from-red-950/60 via-stone-900 to-amber-950/40 p-2.5 shadow-sm">
+          {/* Line 1: Player Rank & Progress */}
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="flex min-w-0 items-center gap-1.5">
+              {currentRank <= 20 ? (
+                <Crown className="h-4 w-4 shrink-0 text-amber-300" />
+              ) : (
+                <Trophy className="h-4 w-4 shrink-0 text-stone-400" />
+              )}
+              <span className="truncate font-semibold text-stone-200">
+                Hạng của bạn:{' '}
+                <strong className="text-amber-300">
+                  {currentRank <= 20 ? `#${currentRank}` : '#21+'}
+                </strong>{' '}
+                <span className="text-stone-400">({conqueredCount}/20)</span>
+              </span>
             </div>
-
-            <div className="flex items-center gap-2">
-              <div className="rounded-lg border border-stone-700/80 bg-stone-950/70 px-3 py-1.5 text-right">
-                <div className="text-[10px] uppercase tracking-wider text-stone-400">
-                  Tiến độ chinh phục
-                </div>
-                <div className="text-sm font-bold text-amber-300">
-                  {conqueredCount} / 20 Bậc
-                </div>
-              </div>
-            </div>
+            <span className="shrink-0 text-[11px] font-medium text-amber-300/90">
+              {currentRank === 1 ? 'Thiên Hạ Đệ Nhất' : `Kế tiếp: #${nextChallengeRank}`}
+            </span>
           </div>
 
-          {/* Sort Controls */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-500/15 pt-3">
-            <span className="text-xs text-stone-400">
-              {currentRank === 1
-                ? 'Chúc mừng Chủ Công đã xưng bá Thiên Hạ Đệ Nhất!'
-                : `Mục tiêu kế tiếp: Hạng #${nextChallengeRank}`}
-            </span>
-            <div className="inline-flex rounded-lg border border-stone-700 bg-stone-950/80 p-0.5 text-xs">
-              {(
-                [
-                  { id: 'nearest', label: 'Gần nhất' },
-                  { id: 'asc', label: 'Top 1 → 20' },
-                  { id: 'desc', label: 'Hạng 20 → 1' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setArenaSort(opt.id)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    arenaSort === opt.id
-                      ? 'bg-amber-600/80 text-stone-950 shadow'
-                      : 'text-stone-400 hover:text-stone-200'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+          {/* Line 2: 3 Compact Sort Buttons */}
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border border-stone-800 bg-stone-950/80 p-0.5 text-[11px]">
+            {(
+              [
+                { id: 'nearest', label: 'Gần nhất' },
+                { id: 'asc', label: 'Top 1→20' },
+                { id: 'desc', label: '20→1' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setArenaSort(opt.id)}
+                className={`rounded-md px-2 py-1 font-semibold transition-colors ${
+                  arenaSort === opt.id
+                    ? 'bg-amber-600/85 text-stone-950 shadow-sm'
+                    : 'text-stone-400 hover:text-stone-200'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* 20 Arena Rank Cards */}
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        {/* Compact Horizontal Arena Rank Rows */}
+        <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-2">
           {sortedArenaRanks.map((item) => {
             const isPlayerRank = item.rank === currentRank;
             const isNextTarget = currentRank > 1 && item.rank === nextChallengeRank;
@@ -361,7 +332,7 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
 
             const rankBadgeStyle =
               item.rank === 1
-                ? 'bg-gradient-to-br from-amber-400 to-yellow-600 text-stone-950 border-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.5)]'
+                ? 'bg-gradient-to-br from-amber-400 to-yellow-600 text-stone-950 border-amber-200 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
                 : item.rank === 2
                   ? 'bg-gradient-to-br from-stone-200 to-stone-400 text-stone-950 border-white/70'
                   : item.rank === 3
@@ -371,110 +342,96 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
             return (
               <div
                 key={item.rank}
-                className={`relative rounded-xl border p-3.5 transition-all ${
+                className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-all ${
                   isNextTarget
-                    ? 'border-amber-400/80 bg-gradient-to-r from-amber-950/40 via-stone-900 to-red-950/35 shadow-[0_0_18px_rgba(245,158,11,0.16)]'
+                    ? 'border-amber-400/80 bg-gradient-to-r from-amber-950/40 via-stone-900 to-red-950/35 shadow-[0_0_12px_rgba(245,158,11,0.14)]'
                     : isPlayerRank
                       ? 'border-emerald-500/60 bg-gradient-to-r from-emerald-950/30 via-stone-900 to-stone-900'
                       : 'border-stone-800 bg-stone-900/90 hover:border-amber-700/50'
                 }`}
               >
-                <div className="flex items-start gap-3">
-                  {/* Rank Number & Avatar */}
+                {/* Left: Avatar + Rank Badge + Info */}
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <div className="relative shrink-0">
                     <GeneralAvatar
                       generalId={item.bossGeneralId}
                       name={item.bossName}
                       avatarChar={generalDefMap.get(item.bossGeneralId)?.avatarChar ?? '將'}
                       accentColor={generalDefMap.get(item.bossGeneralId)?.accentColor ?? '#d97706'}
+                      sizeClass="w-10 h-10"
                     />
                     <span
-                      className={`absolute -left-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-md border px-1 text-[11px] font-black ${rankBadgeStyle}`}
+                      className={`absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] font-black leading-none ${rankBadgeStyle}`}
                     >
                       #{item.rank}
                     </span>
                   </div>
 
-                  {/* Opponent Info */}
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-sm font-bold text-stone-100">
+                    <div className="flex items-center gap-1 min-w-0">
+                      <span className="truncate text-xs font-bold text-stone-100 sm:text-sm">
                         {item.bossName}
                       </span>
-                      <span className="text-xs font-medium text-amber-400/90">
+                      <span className="truncate text-[11px] font-medium text-amber-400/90">
                         • {item.title}
                       </span>
-                    </div>
-
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       {isPlayerRank && (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                          <Crown className="h-3 w-3" /> Hạng hiện tại
-                        </span>
+                        <Crown className="h-3 w-3 shrink-0 text-emerald-400" />
                       )}
                       {isNextTarget && (
-                        <span className="inline-flex items-center gap-1 rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
-                          <Sparkles className="h-3 w-3" /> Mục tiêu kế tiếp
-                        </span>
+                        <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
                       )}
                       {isConquered && !isPlayerRank && (
-                        <span className="inline-flex items-center gap-1 rounded bg-stone-800 px-1.5 py-0.5 text-[10px] font-medium text-stone-400">
-                          <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Đã vượt
+                        <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400/80" />
+                      )}
+                    </div>
+
+                    <div className="mt-0.5 truncate text-[11px] text-stone-400">
+                      LC{' '}
+                      <span className="font-semibold text-amber-300">
+                        {formatNum(item.recommendedPower)}
+                      </span>
+                      {' • '}
+                      {isConquered ? (
+                        <span>
+                          Đánh lại:{' '}
+                          <span className="text-stone-200">
+                            +{formatNum(item.repeatReward.silver)} Bạc
+                          </span>
+                          ,{' '}
+                          <span className="text-red-300">
+                            +{formatNum(item.repeatReward.merit)} CC
+                          </span>
+                        </span>
+                      ) : (
+                        <span>
+                          Thưởng:{' '}
+                          <span className="text-amber-300">
+                            +{formatNum(item.firstReward.gold)} Vàng
+                          </span>
+                          ,{' '}
+                          <span className="text-stone-200">
+                            +{formatNum(item.firstReward.silver)} Bạc
+                          </span>
                         </span>
                       )}
-                      <span className="inline-flex items-center gap-1 rounded bg-stone-950/80 px-1.5 py-0.5 text-[11px] text-stone-300">
-                        <Swords className="h-3 w-3 text-red-400" />
-                        Lực chiến: <strong className="text-amber-300">{formatNum(item.recommendedPower)}</strong>
-                      </span>
-                    </div>
-
-                    {/* First Clear Rewards */}
-                    <div className="mt-2 rounded-lg border border-stone-800/90 bg-stone-950/60 px-2.5 py-1.5">
-                      <div className="text-[10px] font-semibold uppercase tracking-wide text-stone-400">
-                        {isConquered
-                          ? 'Thưởng vượt hạng lần đầu (Đã nhận)'
-                          : 'Thưởng vượt hạng lần đầu'}
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                        <span className="inline-flex items-center gap-1 text-amber-300">
-                          <Gem className="h-3 w-3" />
-                          {formatNum(item.firstReward.gold)} Vàng
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-stone-200">
-                          <Coins className="h-3 w-3 text-amber-400" />
-                          {formatNum(item.firstReward.silver)} Bạc
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-red-300">
-                          <Swords className="h-3 w-3" />
-                          {formatNum(item.firstReward.merit)} C.Công
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-purple-300">
-                          <Award className="h-3 w-3" />
-                          {formatNum(item.firstReward.prestige)} Uy Danh
-                        </span>
-                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-800/80 pt-2.5">
-                  <div className="text-[11px] text-stone-400">
-                    Đánh lại: +{formatNum(item.repeatReward.silver)} Bạc, +
-                    {formatNum(item.repeatReward.merit)} C.Công
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onChallengeArena(generateArenaStage(item.rank))}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95 ${
-                      isNextTarget
-                        ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow-md shadow-red-950/50 hover:from-amber-400 hover:to-red-500'
-                        : 'border border-amber-600/60 bg-red-900/60 text-amber-100 hover:bg-red-800/80'
-                    }`}
-                  >
-                    <Swords className="h-3.5 w-3.5" />
-                    Khiêu Chiến
-                  </button>
-                </div>
+                {/* Right: Compact Challenge Button */}
+                <button
+                  type="button"
+                  onClick={() => onChallengeArena(generateArenaStage(item.rank))}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all active:scale-95 sm:px-3 sm:text-xs ${
+                    isNextTarget
+                      ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow-sm shadow-red-950/50 hover:from-amber-400 hover:to-red-500'
+                      : 'border border-amber-600/60 bg-red-900/60 text-amber-100 hover:bg-red-800/80'
+                  }`}
+                >
+                  <Swords className="h-3.5 w-3.5" />
+                  Khiêu Chiến
+                </button>
               </div>
             );
           })}
@@ -1435,48 +1392,10 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4 pb-6 text-stone-100">
-      {/* Endgame Header & Resource Summary */}
-      <div className="rounded-2xl border border-amber-600/40 bg-gradient-to-r from-stone-950 via-red-950/40 to-stone-950 p-4 shadow-xl">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <Crown className="h-5 w-5 text-amber-400" />
-              <h2 className="text-lg font-extrabold tracking-wide text-amber-200">
-                Bá Nghiệp Thiên Hạ
-              </h2>
-            </div>
-            <p className="mt-0.5 text-xs text-stone-400">
-              Tranh bá Lôi Đài, rèn đúc Quân Ấn, đột phá Binh Chủng & Chuyển Sinh, kết giao Tri Kỷ và tẩy luyện thần binh.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="inline-flex items-center gap-1 rounded-lg border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-stone-200">
-              <Coins className="h-3.5 w-3.5 text-amber-400" />
-              {formatNum(save.resources.silver)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-amber-300">
-              <Gem className="h-3.5 w-3.5 text-amber-300" />
-              {formatNum(save.resources.gold)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-emerald-300">
-              <Wheat className="h-3.5 w-3.5 text-emerald-400" />
-              {formatNum(save.resources.food)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-red-300">
-              <Swords className="h-3.5 w-3.5 text-red-400" />
-              {formatNum(save.resources.merit)}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-stone-700/80 bg-stone-900/90 px-2.5 py-1 text-purple-300">
-              <Award className="h-3.5 w-3.5 text-purple-400" />
-              {formatNum(save.resources.prestige)}
-            </span>
-          </div>
-        </div>
-
-        {/* 5 Sub-Tabs Navigation */}
-        <div className="mt-4 grid grid-cols-5 gap-1.5 rounded-xl border border-stone-800 bg-stone-950/90 p-1">
+    <div className="mx-auto w-full max-w-6xl space-y-2.5 pb-4 text-stone-100">
+      {/* Compact 1-Row 5 Sub-Tabs Navigation */}
+      <div className="rounded-xl border border-amber-600/35 bg-stone-950/90 p-1 shadow-md">
+        <div className="grid grid-cols-5 gap-1">
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -1484,16 +1403,16 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                title={tab.label}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-bold transition-all sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-bold transition-all sm:flex-row sm:gap-1.5 sm:px-2.5 sm:py-2 sm:text-xs ${
                   isActive
-                    ? 'border border-amber-400/60 bg-gradient-to-r from-amber-600/85 to-red-700/90 text-white shadow-md shadow-red-950/50'
+                    ? 'border border-amber-400/60 bg-gradient-to-r from-amber-600/85 to-red-700/90 text-white shadow-sm shadow-red-950/50'
                     : 'border border-transparent text-stone-400 hover:bg-stone-900 hover:text-stone-200'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="truncate sm:hidden">{tab.shortLabel}</span>
-                <span className="hidden truncate sm:inline">{tab.label}</span>
+                <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="truncate">{tab.shortLabel}</span>
               </button>
             );
           })}
