@@ -55,7 +55,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   main_hall: {
     x: 50,
     y: 22,
-    image: '/assets/buildings/bldg_main_hall.webp',
+    image: './assets/buildings/bldg_main_hall.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-amber-600',
     zClass: 'z-10 w-[26%]',
@@ -63,7 +63,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   academy: {
     x: 21,
     y: 27,
-    image: '/assets/buildings/bldg_academy.webp',
+    image: './assets/buildings/bldg_academy.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-sky-600',
     zClass: 'z-10 w-[18%]',
@@ -71,7 +71,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   tavern: {
     x: 79,
     y: 27,
-    image: '/assets/buildings/bldg_tavern.webp',
+    image: './assets/buildings/bldg_tavern.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-purple-600',
     zClass: 'z-10 w-[18%]',
@@ -79,7 +79,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   barracks: {
     x: 20,
     y: 54,
-    image: '/assets/buildings/bldg_barracks.webp',
+    image: './assets/buildings/bldg_barracks.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-red-600',
     zClass: 'z-20 w-[19%]',
@@ -87,7 +87,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   smithy: {
     x: 80,
     y: 54,
-    image: '/assets/buildings/bldg_smithy.webp',
+    image: './assets/buildings/bldg_smithy.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-orange-600',
     zClass: 'z-20 w-[18%]',
@@ -95,7 +95,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   residence: {
     x: 33,
     y: 76,
-    image: '/assets/buildings/bldg_residence.webp',
+    image: './assets/buildings/bldg_residence.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-yellow-600',
     zClass: 'z-20 w-[19%]',
@@ -103,7 +103,7 @@ const BUILDING_MAP_CONFIG: Record<BuildingId, BuildingMapConfig> = {
   farm: {
     x: 68,
     y: 76,
-    image: '/assets/buildings/bldg_farm.webp',
+    image: './assets/buildings/bldg_farm.webp',
     sizeClass: 'w-full',
     badgeBg: 'bg-lime-600',
     zClass: 'z-20 w-[21%]',
@@ -190,7 +190,7 @@ export const CityView: React.FC<CityViewProps> = ({
             className="relative isolate z-0 w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-700/60 shadow-2xl bg-cover bg-center select-none"
             style={{
               backgroundImage:
-                "radial-gradient(circle at center, rgba(12,10,9,0.06) 0%, rgba(12,10,9,0.42) 100%), url('/assets/buildings/bg_city_terrain.webp')",
+                "radial-gradient(circle at center, rgba(12,10,9,0.06) 0%, rgba(12,10,9,0.42) 100%), url('./assets/buildings/bg_city_terrain.webp')",
             }}
           >
             {/* Subtle ancient town plaque */}

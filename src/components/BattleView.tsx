@@ -418,10 +418,10 @@ export const BattleView: React.FC<BattleViewProps> = ({
 
   const bgImage =
     stage.chapterId === 'tower' || stage.id.startsWith('tower')
-      ? '/assets/bg_trial_tower.webp'
+      ? './assets/bg_trial_tower.webp'
       : stage.chapterId === 'chibi' || stage.id.includes('chibi') || stage.id.endsWith('_5')
-      ? '/assets/bg_battle_chibi.webp'
-      : '/assets/bg_battlefield_plains.webp';
+      ? './assets/bg_battle_chibi.webp'
+      : './assets/bg_battlefield_plains.webp';
 
   return (
     <div

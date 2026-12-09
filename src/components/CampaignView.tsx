@@ -353,7 +353,7 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
             {/* Trial Tower Banner */}
             <div className="relative h-32 sm:h-36 w-full overflow-hidden border-b border-purple-500/30">
               <img
-                src="/assets/bg_trial_tower.webp"
+                src="./assets/bg_trial_tower.webp"
                 alt="Tháp Thí Luyện"
                 className="w-full h-full object-cover object-center"
               />
@@ -471,7 +471,7 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
     <div className="relative rounded-2xl overflow-hidden border border-amber-500/40 shadow-2xl h-[310px] sm:h-[350px] select-none bg-stone-950">
       {/* Ancient Tactical Map Background */}
       <img
-        src="/assets/bg_campaign_map.webp"
+        src="./assets/bg_campaign_map.webp"
         alt={`Bản đồ chiến dịch ${chapterName}`}
         className="absolute inset-0 w-full h-full object-cover object-center"
       />

@@ -175,7 +175,7 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
         const key = `${t}_${s}`;
         if (!spriteMapRef.current[key]) {
           const im = new Image();
-          im.src = `/assets/troops/${key}.webp`;
+          im.src = `./assets/troops/${key}.webp`;
           im.onload = () => {
             spriteMapRef.current[key] = im;
           };

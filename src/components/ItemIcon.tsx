@@ -31,7 +31,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
       className={`${sizeClass} rounded-lg overflow-hidden border bg-stone-950 shrink-0 shadow-sm ${borderClass}`}
     >
       <img
-        src={`/assets/items/${defId}.webp`}
+        src={`./assets/items/${defId}.webp`}
         alt={name}
         loading="lazy"
         onError={() => setFailed(true)}

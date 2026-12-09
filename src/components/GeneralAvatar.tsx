@@ -67,7 +67,7 @@ export const GeneralAvatar: React.FC<GeneralAvatarProps> = ({
         className={`${sizeClass} rounded-lg overflow-hidden border-2 shrink-0 bg-stone-900 shadow-md ${borderClass}`}
       >
         <img
-          src={`/assets/portrait_${generalId}.webp`}
+          src={`./assets/portrait_${generalId}.webp`}
           alt={name}
           loading="lazy"
           onError={() => setImgFailed(true)}
