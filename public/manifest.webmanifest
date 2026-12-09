@@ -1,0 +1,30 @@
+{
+  "name": "Ngọa Long Lite — Chiến Thuật Tam Quốc 9 Ô",
+  "short_name": "Ngọa Long Lite",
+  "description": "Game chiến thuật Tam Quốc 9 ô phong cách Ngọa Long — Chơi Offline 100% trên PC & Điện thoại",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0a09",
+  "theme_color": "#1c1917",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
