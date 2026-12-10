@@ -173,6 +173,7 @@ export interface EnemySlotDef {
   troopType?: TroopType;
   awakened?: boolean;
   statScale?: number; // fine-tune difficulty
+  isBoss?: boolean;
 }
 
 export interface StageReward {
@@ -184,6 +185,7 @@ export interface StageReward {
   dropChance?: number; // 0..1
   capturableGeneralId?: string;
   captureChance?: number; // 0..1
+  awakeningShardGeneralId?: string;
 }
 
 export interface StageDef {
@@ -192,6 +194,7 @@ export interface StageDef {
   name: string;
   bossName: string;
   description: string;
+  storyLine?: string;
   recommendedPower: number;
   formationId: FormationId;
   enemies: EnemySlotDef[];

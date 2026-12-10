@@ -15,7 +15,11 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import { ALL_STAGES, CAMPAIGNS, generateTowerStage } from '../data/campaigns';
+import {
+  generateTowerStage,
+  getAllStagesForFaction,
+  getCampaignsForFaction,
+} from '../data/campaigns';
 import { EQUIPMENTS } from '../data/equipment';
 import { FORMATIONS } from '../data/formations';
 import { GENERALS } from '../data/generals';
@@ -129,13 +133,15 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
   const [towerViewFloor, setTowerViewFloor] = useState<number>(save.towerFloor + 1);
 
   const teamPower = computeTeamPower(save);
-  const chapter = CAMPAIGNS[chapterIdx];
+  const campaigns = useMemo(() => getCampaignsForFaction(save.faction), [save.faction]);
+  const allStages = useMemo(() => getAllStagesForFaction(save.faction), [save.faction]);
+  const chapter = campaigns[chapterIdx] ?? campaigns[0];
 
   const isStageUnlocked = (stageId: string): boolean => {
     if (save.sandboxMode) return true;
-    const idx = ALL_STAGES.findIndex((s) => s.id === stageId);
+    const idx = allStages.findIndex((s) => s.id === stageId);
     if (idx <= 0) return true;
-    return Boolean(save.clearedStages[ALL_STAGES[idx - 1].id]);
+    return Boolean(save.clearedStages[allStages[idx - 1].id]);
   };
 
   const handleSelectChapter = (idx: number): void => {
@@ -244,7 +250,7 @@ export const CampaignView: React.FC<CampaignViewProps> = ({ save, onStartBattle 
         <div className="space-y-2.5 sm:space-y-3">
           {/* Compact Single-Row Horizontal Scrollable Chapter Strip */}
           <div className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
-            {CAMPAIGNS.map((ch, idx) => {
+            {campaigns.map((ch, idx) => {
               const clearedInCh = ch.stages.filter((s) => Boolean(save.clearedStages[s.id])).length;
               const allCleared = clearedInCh === ch.stages.length;
               const active = idx === chapterIdx;

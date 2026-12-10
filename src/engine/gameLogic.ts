@@ -530,9 +530,12 @@ export function createInitialSave(): SaveData {
 }
 
 export function selectFaction(save: SaveData, faction: PlayerFaction, playerName?: string): SaveData {
-  const starterVanguard =
-    faction === 'wei' ? 'xiahou_dun' : faction === 'shu' ? 'zhang_fei' : 'gan_ning';
-  const starterIds = [starterVanguard, 'pei_yuanshao', 'xiao_qiao'];
+  const starterIds =
+    faction === 'wei'
+      ? ['cao_cao', 'zhen_ji', 'pei_yuanshao']
+      : faction === 'shu'
+      ? ['liu_bei', 'yue_ying', 'pei_yuanshao']
+      : ['sun_quan', 'da_qiao', 'pei_yuanshao'];
 
   const eqWeapon: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_weapon_white', level: 2 };
   const eqArmor: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_armor_white', level: 2 };
@@ -564,9 +567,9 @@ export function selectFaction(save: SaveData, faction: PlayerFaction, playerName
 
   // Place starter 3 generals into Ngư Lân Trận [3, 1, 4, 7, 5]
   const slots: Record<number, string> = {
-    3: 'pei_yuanshao',    // Front tank
-    4: starterVanguard,   // Core DPS
-    5: 'xiao_qiao',       // Back support/dancer
+    3: starterIds[2], // Front tank (Trung lập: Bùi Nguyên Thiệu)
+    4: starterIds[0], // Chủ soái phe
+    1: starterIds[1], // Tướng Blue phe mình
   };
 
   return {
@@ -1061,6 +1064,9 @@ export function isGeneralUnlocked(
   save: SaveData,
   def: GeneralDef
 ): { unlocked: boolean; reason?: string } {
+  if (save.faction && def.faction !== 'neutral' && def.faction !== save.faction) {
+    return { unlocked: false, reason: 'Tướng thuộc thế lực khác, không thể chiêu mộ.' };
+  }
   if (save.sandboxMode) {
     return { unlocked: true };
   }
@@ -1248,6 +1254,9 @@ export function upgradeTech(save: SaveData, techId: TechId): ActionResponse {
 export function recruitGeneral(save: SaveData, generalId: string): ActionResponse {
   const def = GENERALS[generalId];
   if (!def) return { save, error: 'Không tìm thấy võ tướng.' };
+  if (save.faction && def.faction !== 'neutral' && def.faction !== save.faction) {
+    return { save, error: `${def.name} thuộc thế lực khác, không thể chiêu mộ.` };
+  }
   if (save.generals.some((g) => g.generalId === generalId)) {
     return { save, error: `${def.name} đã gia nhập quân đội của bạn.` };
   }
@@ -1826,6 +1835,16 @@ export function assignGeneralToSlot(
     }
   }
   nextSlots[slot] = generalId;
+
+  const neutralCount = Object.values(nextSlots).filter(
+    (gId) => GENERALS[gId]?.faction === 'neutral'
+  ).length;
+  if (neutralCount > 2) {
+    return {
+      save,
+      error: 'Đội hình chỉ được phép ra trận tối đa 2 tướng Trung lập!',
+    };
+  }
 
   return {
     save: {
