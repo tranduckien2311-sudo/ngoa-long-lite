@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Castle,
   ChevronRight,
@@ -106,9 +106,9 @@ function getChapterNodeCoords(count: number, chapterIdx: number): MapCoord[] {
   }
   return Array.from({ length: count }, (_, idx) => {
     const progress = idx / (count - 1);
-    const x = Math.round(12 + progress * 76);
+    const x = Math.round(7 + progress * 86);
     const wave = Math.sin(progress * Math.PI * 2 + chapterIdx * 1.3);
-    const y = Math.round(50 + wave * 18);
+    const y = Math.round(54 + wave * 18);
     return { x, y };
   });
 }
@@ -520,20 +520,27 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
     return candidate?.id ?? null;
   }, [stages, clearedStages, isStageUnlocked]);
 
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const needsHorizontalScroll = stages.length > 5;
+  const mapMinWidth = needsHorizontalScroll ? Math.max(1040, stages.length * 104) : undefined;
+
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el || !needsHorizontalScroll) return;
+    const targetId = selectedStageId || nextPlayableStageId;
+    const idx = targetId ? stages.findIndex((s) => s.id === targetId) : 0;
+    const coord = coords[Math.max(0, idx)];
+    if (!coord) return;
+    const totalW = el.scrollWidth;
+    const viewW = el.clientWidth;
+    const targetLeft = Math.max(0, Math.min(totalW - viewW, (coord.x / 100) * totalW - viewW / 2));
+    el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+  }, [chapterIdx, needsHorizontalScroll, nextPlayableStageId, selectedStageId, stages, coords]);
+
   return (
     <div className="relative rounded-2xl overflow-hidden border border-amber-500/40 shadow-2xl h-[calc(100dvh-250px)] min-h-[380px] max-h-[580px] md:h-[460px] select-none bg-stone-950">
-      {/* Ancient Tactical Map Background */}
-      <img
-        src="./assets/bg_campaign_map.webp"
-        alt={`Bản đồ chiến dịch ${chapterName}`}
-        className="absolute inset-0 w-full h-full object-cover object-center"
-      />
-      {/* Warm Vignette Overlay for High Contrast */}
-      <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/40 to-stone-950/80" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(12,10,9,0.68)_100%)]" />
-
-      {/* Top Scroll Header Overlay */}
-      <div className="relative z-20 px-3.5 pt-3 flex items-start justify-between gap-2 pointer-events-none">
+      {/* Top Scroll Header Overlay (fixed above scrollable map) */}
+      <div className="absolute top-0 left-0 right-0 z-30 px-3.5 pt-3 flex items-start justify-between gap-2 pointer-events-none">
         <div className="min-w-0 bg-stone-950/70 backdrop-blur-sm border border-amber-500/30 rounded-lg px-2.5 py-1.5 max-w-[78%]">
           <div className="flex items-center gap-1.5 text-[10px] text-amber-400 font-semibold uppercase tracking-wide">
             <Compass className="w-3 h-3 shrink-0" />
@@ -561,7 +568,26 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
         </div>
       </div>
 
-      {/* SVG Marching Route Paths */}
+      {/* Horizontally Scrollable Map Canvas */}
+      <div
+        ref={scrollContainerRef}
+        className="w-full h-full overflow-x-auto overflow-y-hidden"
+      >
+        <div
+          className="relative h-full w-full"
+          style={mapMinWidth ? { minWidth: `${mapMinWidth}px` } : undefined}
+        >
+          {/* Ancient Tactical Map Background */}
+          <img
+            src="./assets/bg_campaign_map.webp"
+            alt={`Bản đồ chiến dịch ${chapterName}`}
+            className="absolute inset-0 w-full h-full object-cover object-center"
+          />
+          {/* Warm Vignette Overlay for High Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-b from-stone-950/75 via-stone-950/40 to-stone-950/80" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(12,10,9,0.68)_100%)]" />
+
+          {/* SVG Marching Route Paths */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -731,7 +757,7 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
 
               {/* Compact Stage Name Plate */}
               <div
-                className={`mt-1.5 px-1.5 sm:px-2 py-0.5 rounded-md border backdrop-blur-sm max-w-[82px] sm:max-w-[136px] transition-colors ${
+                className={`mt-1.5 px-1.5 sm:px-2 py-0.5 rounded-md border backdrop-blur-sm max-w-[92px] sm:max-w-[136px] transition-colors ${
                   isSelected
                     ? 'bg-amber-950/95 border-amber-400 text-amber-100 shadow-lg'
                     : unlocked
@@ -746,12 +772,16 @@ const CampaignMarchMap: React.FC<CampaignMarchMapProps> = ({
             </button>
           );
         })}
+        </div>
+        </div>
       </div>
 
       {/* Subtle Bottom Instruction Bar */}
-      <div className="absolute bottom-2.5 right-3 z-20 pointer-events-none">
+      <div className="absolute bottom-2.5 right-3 z-30 pointer-events-none">
         <span className="text-[10px] text-stone-300/90 bg-stone-950/75 px-2 py-0.5 rounded border border-stone-700/60">
-          Chạm điểm mốc để mở chi tiết &amp; xuất chiến
+          {needsHorizontalScroll
+            ? 'Vuốt ngang xem bản đồ • Chạm điểm mốc để xuất chiến'
+            : 'Chạm điểm mốc để mở chi tiết & xuất chiến'}
         </span>
       </div>
     </div>
