@@ -337,6 +337,10 @@ export interface SaveData {
   arenaRank?: number; // 21 = unranked, 20..1 // stageId -> stars (1..3)
   towerFloor: number; // highest cleared floor (0 = none cleared yet)
   sandboxMode: boolean;
+  taxCharges?: number;
+  foodCharges?: number;
+  lastTaxRegenAt?: number;
+  lastFoodRegenAt?: number;
   totalBattles: number;
   totalWins: number;
   lastSavedAt: number;

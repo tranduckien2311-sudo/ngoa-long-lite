@@ -38,6 +38,66 @@ import {
 } from '../types/game';
 
 export const SAVE_STORAGE_KEY = 'ngoa_long_lite_save_v1';
+export const MAX_COLLECTION_CHARGES = 12;
+export const COLLECTION_REGEN_MS = 180_000;
+
+function syncSingleCollectionCharge(
+  rawCharges: number | undefined,
+  rawLastRegenAt: number | undefined,
+  now: number
+): { charges: number; lastRegenAt: number } {
+  if (typeof rawCharges !== 'number' || !Number.isFinite(rawCharges)) {
+    return { charges: MAX_COLLECTION_CHARGES, lastRegenAt: now };
+  }
+
+  const clampedCharges = Math.max(0, Math.min(MAX_COLLECTION_CHARGES, Math.floor(rawCharges)));
+  const validLastRegen =
+    typeof rawLastRegenAt === 'number' && Number.isFinite(rawLastRegenAt) ? rawLastRegenAt : now;
+
+  if (clampedCharges >= MAX_COLLECTION_CHARGES) {
+    return { charges: MAX_COLLECTION_CHARGES, lastRegenAt: validLastRegen };
+  }
+
+  if (now < validLastRegen) {
+    return { charges: clampedCharges, lastRegenAt: now };
+  }
+
+  const elapsed = now - validLastRegen;
+  const gained = Math.floor(elapsed / COLLECTION_REGEN_MS);
+  if (gained <= 0) {
+    return { charges: clampedCharges, lastRegenAt: validLastRegen };
+  }
+
+  const nextCharges = Math.min(MAX_COLLECTION_CHARGES, clampedCharges + gained);
+  const nextLastRegenAt =
+    nextCharges >= MAX_COLLECTION_CHARGES
+      ? now
+      : validLastRegen + gained * COLLECTION_REGEN_MS;
+
+  return { charges: nextCharges, lastRegenAt: nextLastRegenAt };
+}
+
+export function syncCollectionCharges(save: SaveData, now = Date.now()): SaveData {
+  const tax = syncSingleCollectionCharge(save.taxCharges, save.lastTaxRegenAt, now);
+  const food = syncSingleCollectionCharge(save.foodCharges, save.lastFoodRegenAt, now);
+
+  if (
+    tax.charges === save.taxCharges &&
+    tax.lastRegenAt === save.lastTaxRegenAt &&
+    food.charges === save.foodCharges &&
+    food.lastRegenAt === save.lastFoodRegenAt
+  ) {
+    return save;
+  }
+
+  return {
+    ...save,
+    taxCharges: tax.charges,
+    lastTaxRegenAt: tax.lastRegenAt,
+    foodCharges: food.charges,
+    lastFoodRegenAt: food.lastRegenAt,
+  };
+}
 
 const QUALITY_ORDER: Quality[] = ['white', 'blue', 'green', 'gold', 'red'];
 
@@ -416,53 +476,57 @@ export function createUid(prefix: string): string {
 }
 
 export function createInitialSave(): SaveData {
-  return {
-    version: 1,
-    playerName: 'Chúa Công',
-    faction: null,
-    resources: {
-      silver: 3500,
-      food: 2500,
-      merit: 1800,
-      prestige: 300,
-      gold: 120,
+  const now = Date.now();
+  return syncCollectionCharges(
+    {
+      version: 1,
+      playerName: 'Chúa Công',
+      faction: null,
+      resources: {
+        silver: 3500,
+        food: 2500,
+        merit: 1800,
+        prestige: 300,
+        gold: 120,
+      },
+      buildings: {
+        main_hall: 3,
+        residence: 2,
+        farm: 2,
+        barracks: 2,
+        academy: 2,
+        smithy: 2,
+        tavern: 2,
+      },
+      techs: {
+        phys_atk: 1,
+        phys_def: 1,
+        tactics_atk: 1,
+        tactics_def: 0,
+        strat_atk: 1,
+        strat_def: 0,
+        army_hp: 1,
+        formation_mastery: 0,
+      },
+      generals: [],
+      unlockedGenerals: [],
+      inventory: [],
+      formation: {
+        formationId: 'fish_scale',
+        slots: {},
+      },
+      clearedStages: {},
+      towerFloor: 0,
+      armySeals: createDefaultArmySeals(),
+      confidants: {},
+      arenaRank: 21,
+      sandboxMode: false,
+      totalBattles: 0,
+      totalWins: 0,
+      lastSavedAt: now,
     },
-    buildings: {
-      main_hall: 3,
-      residence: 2,
-      farm: 2,
-      barracks: 2,
-      academy: 2,
-      smithy: 2,
-      tavern: 2,
-    },
-    techs: {
-      phys_atk: 1,
-      phys_def: 1,
-      tactics_atk: 1,
-      tactics_def: 0,
-      strat_atk: 1,
-      strat_def: 0,
-      army_hp: 1,
-      formation_mastery: 0,
-    },
-    generals: [],
-    unlockedGenerals: [],
-    inventory: [],
-    formation: {
-      formationId: 'fish_scale',
-      slots: {},
-    },
-    clearedStages: {},
-    towerFloor: 0,
-    armySeals: createDefaultArmySeals(),
-    confidants: {},
-    arenaRank: 21,
-    sandboxMode: false,
-    totalBattles: 0,
-    totalWins: 0,
-    lastSavedAt: Date.now(),
-  };
+    now
+  );
 }
 
 export function selectFaction(save: SaveData, faction: PlayerFaction, playerName?: string): SaveData {
@@ -526,7 +590,7 @@ export function loadSave(): SaveData {
     if (!raw) return createInitialSave();
     const parsed = JSON.parse(raw) as Partial<SaveData>;
     const base = createInitialSave();
-    return {
+    const merged: SaveData = {
       ...base,
       ...parsed,
       resources: { ...base.resources, ...(parsed.resources ?? {}) },
@@ -540,7 +604,12 @@ export function loadSave(): SaveData {
       armySeals: { ...createDefaultArmySeals(), ...(parsed.armySeals ?? {}) },
       confidants: { ...(parsed.confidants ?? {}) },
       arenaRank: typeof parsed.arenaRank === 'number' ? parsed.arenaRank : 21,
+      taxCharges: parsed.taxCharges,
+      foodCharges: parsed.foodCharges,
+      lastTaxRegenAt: parsed.lastTaxRegenAt,
+      lastFoodRegenAt: parsed.lastFoodRegenAt,
     };
+    return syncCollectionCharges(merged);
   } catch {
     return createInitialSave();
   }
@@ -565,7 +634,7 @@ export function importSaveJson(jsonText: string): { save?: SaveData; error?: str
       return { error: 'Dữ liệu JSON không hợp lệ hoặc thiếu cấu trúc SaveData.' };
     }
     const base = createInitialSave();
-    const merged: SaveData = {
+    const merged: SaveData = syncCollectionCharges({
       ...base,
       ...parsed,
       resources: { ...base.resources, ...parsed.resources },
@@ -578,8 +647,12 @@ export function importSaveJson(jsonText: string): { save?: SaveData; error?: str
       armySeals: { ...createDefaultArmySeals(), ...(parsed.armySeals ?? {}) },
       confidants: { ...(parsed.confidants ?? {}) },
       arenaRank: typeof parsed.arenaRank === 'number' ? parsed.arenaRank : 21,
+      taxCharges: parsed.taxCharges,
+      foodCharges: parsed.foodCharges,
+      lastTaxRegenAt: parsed.lastTaxRegenAt,
+      lastFoodRegenAt: parsed.lastFoodRegenAt,
       lastSavedAt: Date.now(),
-    };
+    });
     return { save: merged };
   } catch {
     return { error: 'Không thể giải mã JSON. Vui lòng kiểm tra lại chuỗi đã dán.' };
@@ -1071,30 +1144,77 @@ export function upgradeBuilding(save: SaveData, buildingId: BuildingId): ActionR
 }
 
 export function collectTax(save: SaveData): ActionResponse {
-  const resLvl = save.buildings.residence;
-  const gain = 450 + resLvl * 280;
-  const next: SaveData = {
-    ...save,
-    resources: { ...save.resources, silver: save.resources.silver + gain },
-  };
-  return { save: next, message: `Thu thuế nhanh nhận +${gain.toLocaleString('vi-VN')} Bạc!` };
-}
+  const now = Date.now();
+  const synced = syncCollectionCharges(save, now);
+  const currentCharges = synced.taxCharges ?? MAX_COLLECTION_CHARGES;
 
-export function harvestFood(save: SaveData): ActionResponse {
-  const farmLvl = save.buildings.farm;
-  const foodGain = 400 + farmLvl * 240;
-  const silverBonus = Math.round(foodGain * 0.4);
+  if (!synced.sandboxMode && currentCharges <= 0) {
+    return {
+      save: synced,
+      error: 'Đã hết lượt! Chờ hồi lượt hoặc bật Sandbox.',
+    };
+  }
+
+  const resLvl = synced.buildings.residence;
+  const gain = 450 + resLvl * 280;
+  const nextCharges = synced.sandboxMode ? currentCharges : currentCharges - 1;
+  const nextLastTaxRegenAt = synced.sandboxMode
+    ? synced.lastTaxRegenAt
+    : currentCharges >= MAX_COLLECTION_CHARGES
+      ? now
+      : (synced.lastTaxRegenAt ?? now);
+
   const next: SaveData = {
-    ...save,
-    resources: {
-      ...save.resources,
-      food: save.resources.food + foodGain,
-      silver: save.resources.silver + silverBonus,
-    },
+    ...synced,
+    resources: { ...synced.resources, silver: synced.resources.silver + gain },
+    taxCharges: nextCharges,
+    lastTaxRegenAt: nextLastTaxRegenAt,
   };
   return {
     save: next,
-    message: `Thu hoạch nhận +${foodGain.toLocaleString('vi-VN')} Lương & +${silverBonus.toLocaleString('vi-VN')} Bạc!`,
+    message: synced.sandboxMode
+      ? `Thu thuế nhanh nhận +${gain.toLocaleString('vi-VN')} Bạc!`
+      : `Thu thuế nhận +${gain.toLocaleString('vi-VN')} Bạc! (Còn ${nextCharges}/${MAX_COLLECTION_CHARGES} lượt)`,
+  };
+}
+
+export function harvestFood(save: SaveData): ActionResponse {
+  const now = Date.now();
+  const synced = syncCollectionCharges(save, now);
+  const currentCharges = synced.foodCharges ?? MAX_COLLECTION_CHARGES;
+
+  if (!synced.sandboxMode && currentCharges <= 0) {
+    return {
+      save: synced,
+      error: 'Đã hết lượt! Chờ hồi lượt hoặc bật Sandbox.',
+    };
+  }
+
+  const farmLvl = synced.buildings.farm;
+  const foodGain = 400 + farmLvl * 240;
+  const silverBonus = Math.round(foodGain * 0.4);
+  const nextCharges = synced.sandboxMode ? currentCharges : currentCharges - 1;
+  const nextLastFoodRegenAt = synced.sandboxMode
+    ? synced.lastFoodRegenAt
+    : currentCharges >= MAX_COLLECTION_CHARGES
+      ? now
+      : (synced.lastFoodRegenAt ?? now);
+
+  const next: SaveData = {
+    ...synced,
+    resources: {
+      ...synced.resources,
+      food: synced.resources.food + foodGain,
+      silver: synced.resources.silver + silverBonus,
+    },
+    foodCharges: nextCharges,
+    lastFoodRegenAt: nextLastFoodRegenAt,
+  };
+  return {
+    save: next,
+    message: synced.sandboxMode
+      ? `Thu hoạch nhận +${foodGain.toLocaleString('vi-VN')} Lương & +${silverBonus.toLocaleString('vi-VN')} Bạc!`
+      : `Thu hoạch nhận +${foodGain.toLocaleString('vi-VN')} Lương & +${silverBonus.toLocaleString('vi-VN')} Bạc! (Còn ${nextCharges}/${MAX_COLLECTION_CHARGES} lượt)`,
   };
 }
 

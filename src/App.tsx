@@ -51,6 +51,7 @@ import {
   sandboxGrantResources,
   selectFaction,
   setFormation,
+  syncCollectionCharges,
   unequipItem,
   upgradeArmySeal,
   upgradeBuilding,
@@ -99,6 +100,14 @@ export default function App() {
   useEffect(() => {
     persistSave(save);
   }, [save]);
+
+  // Real-time regeneration for Tax & Harvest charges
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSave((prev) => syncCollectionCharges(prev));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const showToast = useCallback((text: string, isError = false) => {
     setToast({ text, isError });

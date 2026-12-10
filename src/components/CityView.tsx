@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUpCircle,
   BookOpen,
@@ -21,7 +21,19 @@ import {
   getTechUpgradeCost,
   TECH_LIST,
 } from '../data/buildings';
+import {
+  COLLECTION_REGEN_MS,
+  MAX_COLLECTION_CHARGES,
+  syncCollectionCharges,
+} from '../engine/gameLogic';
 import { BuildingId, SaveData, TechId } from '../types/game';
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 interface CityViewProps {
   save: SaveData;
@@ -103,6 +115,37 @@ export const CityView: React.FC<CityViewProps> = ({
 }) => {
   const [subTab, setSubTab] = useState<'town' | 'list' | 'academy'>('town');
   const [selectedBuildingId, setSelectedBuildingId] = useState<BuildingId | null>(null);
+  const [now, setNow] = useState<number>(() => Date.now());
+
+  const effectiveNow = Math.max(now, save.lastTaxRegenAt ?? 0, save.lastFoodRegenAt ?? 0);
+  const syncedSave = syncCollectionCharges(save, effectiveNow);
+  const taxCharges = syncedSave.taxCharges ?? MAX_COLLECTION_CHARGES;
+  const foodCharges = syncedSave.foodCharges ?? MAX_COLLECTION_CHARGES;
+
+  const needsTaxCountdown = !save.sandboxMode && taxCharges < MAX_COLLECTION_CHARGES;
+  const needsFoodCountdown = !save.sandboxMode && foodCharges < MAX_COLLECTION_CHARGES;
+  const needsCountdownTick = needsTaxCountdown || needsFoodCountdown;
+
+  useEffect(() => {
+    if (!needsCountdownTick) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [needsCountdownTick]);
+
+  const taxRemainingMs = needsTaxCountdown
+    ? Math.max(0, COLLECTION_REGEN_MS - (effectiveNow - (syncedSave.lastTaxRegenAt ?? effectiveNow)))
+    : 0;
+  const foodRemainingMs = needsFoodCountdown
+    ? Math.max(0, COLLECTION_REGEN_MS - (effectiveNow - (syncedSave.lastFoodRegenAt ?? effectiveNow)))
+    : 0;
+
+  const taxDisabled = !save.sandboxMode && taxCharges <= 0;
+  const foodDisabled = !save.sandboxMode && foodCharges <= 0;
+  const taxChargeLabel = save.sandboxMode ? '(∞)' : `(${taxCharges}/${MAX_COLLECTION_CHARGES})`;
+  const foodChargeLabel = save.sandboxMode ? '(∞)' : `(${foodCharges}/${MAX_COLLECTION_CHARGES})`;
 
   const taxAmount = 450 + save.buildings.residence * 280;
   const foodAmount = 400 + save.buildings.farm * 240;
@@ -158,17 +201,35 @@ export const CityView: React.FC<CityViewProps> = ({
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
+            disabled={taxDisabled}
             onClick={onCollectTax}
-            className="btn-gold px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 active:scale-95 transition-transform"
+            className="btn-gold px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 active:scale-95 disabled:active:scale-100 transition-transform"
           >
-            <Coins className="w-3.5 h-3.5" /> Thu Thuế (+{taxAmount.toLocaleString('vi-VN')})
+            <Coins className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Thu Thuế (+{taxAmount.toLocaleString('vi-VN')}) {taxChargeLabel}
+            </span>
+            {needsTaxCountdown && (
+              <span className="px-1.5 py-0.5 rounded bg-black/35 text-[10px] font-mono text-amber-100 leading-none">
+                +1: {formatCountdown(taxRemainingMs)}
+              </span>
+            )}
           </button>
           <button
             type="button"
+            disabled={foodDisabled}
             onClick={onHarvestFood}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/70 text-emerald-50 active:scale-95 transition-transform"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-emerald-800 hover:bg-emerald-700 disabled:hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed border border-emerald-500/70 text-emerald-50 active:scale-95 disabled:active:scale-100 transition-transform"
           >
-            <Wheat className="w-3.5 h-3.5" /> Thu Hoạch (+{foodAmount.toLocaleString('vi-VN')})
+            <Wheat className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Thu Hoạch (+{foodAmount.toLocaleString('vi-VN')}) {foodChargeLabel}
+            </span>
+            {needsFoodCountdown && (
+              <span className="px-1.5 py-0.5 rounded bg-black/35 text-[10px] font-mono text-emerald-100 leading-none">
+                +1: {formatCountdown(foodRemainingMs)}
+              </span>
+            )}
           </button>
         </div>
       </div>
@@ -352,19 +413,33 @@ export const CityView: React.FC<CityViewProps> = ({
                       {b.id === 'residence' && (
                         <button
                           type="button"
+                          disabled={taxDisabled}
                           onClick={onCollectTax}
-                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-800 hover:bg-amber-700 border border-amber-500/70 text-amber-50 flex items-center gap-1.5 active:scale-95 transition-transform"
+                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-800 hover:bg-amber-700 disabled:hover:bg-amber-800 disabled:opacity-45 disabled:cursor-not-allowed border border-amber-500/70 text-amber-50 flex items-center gap-1.5 active:scale-95 disabled:active:scale-100 transition-transform"
                         >
-                          <Coins className="w-4 h-4" /> Thu Thuế
+                          <Coins className="w-4 h-4 shrink-0" />
+                          <span>Thu Thuế {taxChargeLabel}</span>
+                          {needsTaxCountdown && (
+                            <span className="px-1.5 py-0.5 rounded bg-black/35 text-[10px] font-mono text-amber-100 leading-none">
+                              +1: {formatCountdown(taxRemainingMs)}
+                            </span>
+                          )}
                         </button>
                       )}
                       {b.id === 'farm' && (
                         <button
                           type="button"
+                          disabled={foodDisabled}
                           onClick={onHarvestFood}
-                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-800 hover:bg-emerald-700 border border-emerald-500/70 text-emerald-50 flex items-center gap-1.5 active:scale-95 transition-transform"
+                          className="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-800 hover:bg-emerald-700 disabled:hover:bg-emerald-800 disabled:opacity-45 disabled:cursor-not-allowed border border-emerald-500/70 text-emerald-50 flex items-center gap-1.5 active:scale-95 disabled:active:scale-100 transition-transform"
                         >
-                          <Wheat className="w-4 h-4" /> Thu Hoạch
+                          <Wheat className="w-4 h-4 shrink-0" />
+                          <span>Thu Hoạch {foodChargeLabel}</span>
+                          {needsFoodCountdown && (
+                            <span className="px-1.5 py-0.5 rounded bg-black/35 text-[10px] font-mono text-emerald-100 leading-none">
+                              +1: {formatCountdown(foodRemainingMs)}
+                            </span>
+                          )}
                         </button>
                       )}
                       <button
