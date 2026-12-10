@@ -191,9 +191,19 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
     [save.unlockedGenerals]
   );
 
+  const availableGenerals = useMemo(() => {
+    if (!save.faction) return GENERAL_LIST;
+    return GENERAL_LIST.filter((g) => g.faction === save.faction || g.faction === 'neutral');
+  }, [save.faction]);
+
   const filteredTavern = useMemo(() => {
-    return GENERAL_LIST.filter((g) => factionFilter === 'all' || g.faction === factionFilter);
-  }, [factionFilter]);
+    return availableGenerals.filter((g) => factionFilter === 'all' || g.faction === factionFilter);
+  }, [availableGenerals, factionFilter]);
+
+  const factionTabs = useMemo(() => {
+    if (!save.faction) return ['all', 'wei', 'shu', 'wu', 'neutral'] as const;
+    return ['all', save.faction, 'neutral'] as const;
+  }, [save.faction]);
 
   const maxGenLevel = save.buildings.main_hall * 2;
   const maxEquipLevel = save.buildings.smithy * 2;
@@ -233,7 +243,7 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
         >
           <UserPlus className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">
-            Quán Rượu ({save.generals.length}/{GENERAL_LIST.length})
+            Quán Rượu ({save.generals.length}/{availableGenerals.length})
           </span>
         </button>
         <button
@@ -696,7 +706,7 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              {(['all', 'wei', 'shu', 'wu', 'neutral'] as const).map((f) => (
+              {factionTabs.map((f) => (
                 <button
                   key={f}
                   type="button"
@@ -707,7 +717,7 @@ export const GeneralsView: React.FC<GeneralsViewProps> = ({
                       : 'bg-stone-900 border-stone-800 text-stone-400 hover:text-stone-200'
                   }`}
                 >
-                  {f === 'all' ? `Tất Cả (${GENERAL_LIST.length})` : FACTION_META[f].fullName}
+                  {f === 'all' ? `Tất Cả (${availableGenerals.length})` : FACTION_META[f].fullName}
                 </button>
               ))}
             </div>
