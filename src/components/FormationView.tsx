@@ -202,7 +202,7 @@ export const FormationView: React.FC<FormationViewProps> = ({
                 return (
                   <div
                     key={slot}
-                    className="h-24 sm:h-28 rounded-xl bg-stone-950/40 border border-stone-900 flex items-center justify-center text-stone-700 text-xs select-none"
+                    className="min-h-[110px] sm:min-h-[124px] rounded-xl bg-stone-950/40 border border-stone-900 flex items-center justify-center text-stone-700 text-xs select-none"
                   >
                     —
                   </div>
@@ -214,7 +214,7 @@ export const FormationView: React.FC<FormationViewProps> = ({
                   key={slot}
                   type="button"
                   onClick={() => handleSlotClick(slot)}
-                  className={`h-24 sm:h-28 rounded-xl border-2 p-2 transition-all flex flex-col items-center justify-center relative ${
+                  className={`min-h-[110px] sm:min-h-[124px] min-w-0 rounded-xl border-2 py-2 px-1.5 transition-all flex flex-col items-center justify-between relative ${
                     isSelected
                       ? 'border-amber-400 bg-amber-950/45 ring-2 ring-amber-400/40'
                       : owned && qm
@@ -236,21 +236,21 @@ export const FormationView: React.FC<FormationViewProps> = ({
                         sizeClass="w-10 h-10 sm:w-11 sm:h-11"
                         textClass="text-lg"
                       />
-                      <div className={`text-xs font-bold mt-1 truncate max-w-full ${qm.textClass}`}>
+                      <div className={`text-xs font-bold leading-tight mt-1 w-full text-center truncate ${qm.textClass}`}>
                         {def.name}
                       </div>
-                      <div className="text-[10px] text-stone-300 flex items-center gap-1">
+                      <div className="text-[10px] leading-tight text-stone-300 flex items-center justify-center gap-1">
                         <span>{TROOPS[owned.troopType].shortName}</span>
                         <span>•</span>
                         <span>Lv.{owned.level}</span>
-                        {owned.awakened && <Sparkles className="w-3 h-3 text-amber-400" />}
+                        {owned.awakened && <Sparkles className="w-3 h-3 text-amber-400 shrink-0" />}
                       </div>
-                      <div className="text-[9px] text-amber-300/90 truncate max-w-full mt-0.5">
+                      <div className="text-[9px] leading-tight text-amber-300/90 w-full text-center truncate mt-0.5">
                         ⚡ {(owned.awakened ? def.awakenedSkill : def.baseSkill).name}
                       </div>
                     </>
                   ) : (
-                    <div className="text-center">
+                    <div className="text-center my-auto">
                       <Shield className="w-5 h-5 text-amber-500/50 mx-auto" />
                       <div className="text-[11px] text-amber-300/70 mt-1">Ô Trống</div>
                     </div>
