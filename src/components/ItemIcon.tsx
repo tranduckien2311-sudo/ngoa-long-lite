@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Package } from 'lucide-react';
+import { EQUIPMENTS } from '../data/equipment';
 
 interface ItemIconProps {
   defId: string;
   name: string;
   borderClass?: string;
   sizeClass?: string;
+  imageId?: string;
 }
 
 export const ItemIcon: React.FC<ItemIconProps> = ({
@@ -13,8 +15,10 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
   name,
   borderClass = 'border-stone-700',
   sizeClass = 'w-10 h-10',
+  imageId,
 }) => {
   const [failed, setFailed] = useState(false);
+  const resolvedImageId = imageId ?? EQUIPMENTS[defId]?.imageId ?? defId;
 
   if (failed) {
     return (
@@ -31,7 +35,7 @@ export const ItemIcon: React.FC<ItemIconProps> = ({
       className={`${sizeClass} rounded-lg overflow-hidden border bg-stone-950 shrink-0 shadow-sm ${borderClass}`}
     >
       <img
-        src={`./assets/items/${defId}.webp`}
+        src={`./assets/items/${resolvedImageId}.webp`}
         alt={name}
         loading="lazy"
         onError={() => setFailed(true)}

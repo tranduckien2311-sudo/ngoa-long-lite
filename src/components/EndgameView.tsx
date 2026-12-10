@@ -105,17 +105,29 @@ const QUALITY_META: Record<
     badgeClass: 'bg-emerald-950/70 text-emerald-300 border-emerald-500/60',
     borderClass: 'border-emerald-800/70',
   },
-  gold: {
+  yellow: {
     label: 'Vàng',
-    textClass: 'text-amber-300',
-    badgeClass: 'bg-amber-950/70 text-amber-300 border-amber-400/70',
-    borderClass: 'border-amber-600/60',
+    textClass: 'text-yellow-300',
+    badgeClass: 'bg-yellow-950/70 text-yellow-300 border-yellow-400/70',
+    borderClass: 'border-yellow-600/60',
   },
   red: {
     label: 'Đỏ',
     textClass: 'text-red-300',
     badgeClass: 'bg-red-950/80 text-red-300 border-red-500/80',
     borderClass: 'border-red-700/70',
+  },
+  purple: {
+    label: 'Tím',
+    textClass: 'text-purple-300',
+    badgeClass: 'bg-purple-950/80 text-purple-300 border-purple-500/80',
+    borderClass: 'border-purple-700/70',
+  },
+  orange: {
+    label: 'Cam',
+    textClass: 'text-orange-300',
+    badgeClass: 'bg-orange-950/80 text-orange-300 border-orange-500/80',
+    borderClass: 'border-orange-700/70',
   },
 };
 
@@ -239,14 +251,21 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
       }
       if (reforgeFilter === 'high') {
         const tpl = equipTemplateMap.get(item.defId);
-        return tpl?.quality === 'gold' || tpl?.quality === 'red';
+        return (
+          tpl?.quality === 'yellow' ||
+          tpl?.quality === 'red' ||
+          tpl?.quality === 'purple' ||
+          tpl?.quality === 'orange'
+        );
       }
       return true;
     });
 
     const qualityOrder: Record<Quality, number> = {
+      orange: 7,
+      purple: 6,
       red: 5,
-      gold: 4,
+      yellow: 4,
       green: 3,
       blue: 2,
       white: 1,
@@ -1356,7 +1375,14 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
                     {/* Substats */}
                     <div className="mt-3 rounded-lg border border-stone-800 bg-stone-950/75 p-2.5">
                       <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
-                        Dòng phụ tẩy luyện ({quality === 'gold' || quality === 'red' ? '2 dòng' : '1 dòng'})
+                        Dòng phụ tẩy luyện (
+                        {quality === 'yellow' ||
+                        quality === 'red' ||
+                        quality === 'purple' ||
+                        quality === 'orange'
+                          ? '2 dòng'
+                          : '1 dòng'}
+                        )
                       </div>
                       {substats.length === 0 ? (
                         <div className="py-1 text-xs italic text-stone-500">

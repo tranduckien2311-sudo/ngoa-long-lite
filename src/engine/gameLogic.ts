@@ -1,5 +1,5 @@
 import { BUILDINGS, getBuildingUpgradeCost, getTechUpgradeCost, TECHS } from '../data/buildings';
-import { EQUIPMENTS, getEquipmentValue, QUALITY_META } from '../data/equipment';
+import { EQUIPMENTS, getEquipmentValue, QUALITY_META, resolveEquipmentId } from '../data/equipment';
 import { FORMATIONS } from '../data/formations';
 import { GENERALS } from '../data/generals';
 import * as Phase3 from '../data/phase3';
@@ -99,7 +99,7 @@ export function syncCollectionCharges(save: SaveData, now = Date.now()): SaveDat
   };
 }
 
-const QUALITY_ORDER: Quality[] = ['white', 'blue', 'green', 'gold', 'red'];
+const QUALITY_ORDER: Quality[] = ['white', 'blue', 'green', 'yellow', 'red', 'purple', 'orange'];
 
 interface ResourceCost {
   silver?: number;
@@ -390,7 +390,7 @@ function resolveReforgeCost(quality: Quality, level: number): ResourceCost {
   const qualFactor = QUALITY_META[quality].multiplier;
   return {
     silver: Math.round((1500 * qualFactor + level * 150) / 50) * 50,
-    gold: quality === 'red' ? 15 : quality === 'gold' ? 8 : 0,
+    gold: quality === 'orange' ? 60 : quality === 'purple' ? 40 : quality === 'red' ? 20 : quality === 'yellow' ? 10 : 0,
   };
 }
 
@@ -534,10 +534,10 @@ export function selectFaction(save: SaveData, faction: PlayerFaction, playerName
     faction === 'wei' ? 'xiahou_dun' : faction === 'shu' ? 'zhang_fei' : 'gan_ning';
   const starterIds = [starterVanguard, 'pei_yuanshao', 'xiao_qiao'];
 
-  const eqWeapon: OwnedEquipment = { uid: createUid('eq'), defId: 'iron_blade', level: 2 };
-  const eqArmor: OwnedEquipment = { uid: createUid('eq'), defId: 'leather_armor', level: 2 };
-  const eqHorse: OwnedEquipment = { uid: createUid('eq'), defId: 'war_horse', level: 1 };
-  const eqTally: OwnedEquipment = { uid: createUid('eq'), defId: 'bronze_tally', level: 2 };
+  const eqWeapon: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_weapon_white', level: 2 };
+  const eqArmor: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_armor_white', level: 2 };
+  const eqHorse: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_horse_white', level: 1 };
+  const eqTally: OwnedEquipment = { uid: createUid('eq'), defId: 'equip_talisman_white', level: 2 };
 
   const generals: OwnedGeneral[] = starterIds.map((id, idx) => {
     const def = GENERALS[id];
@@ -597,9 +597,15 @@ export function loadSave(): SaveData {
       buildings: { ...base.buildings, ...(parsed.buildings ?? {}) },
       techs: { ...base.techs, ...(parsed.techs ?? {}) },
       formation: parsed.formation ?? base.formation,
-      generals: parsed.generals ?? [],
+      generals: (parsed.generals ?? []).map((g) => ({
+        ...g,
+        quality: ((g.quality as string) === 'gold' ? 'orange' : g.quality) as Quality,
+      })),
       unlockedGenerals: Array.isArray(parsed.unlockedGenerals) ? parsed.unlockedGenerals : [],
-      inventory: parsed.inventory ?? [],
+      inventory: (parsed.inventory ?? []).map((eq) => ({
+        ...eq,
+        defId: resolveEquipmentId(eq.defId),
+      })),
       clearedStages: parsed.clearedStages ?? {},
       armySeals: { ...createDefaultArmySeals(), ...(parsed.armySeals ?? {}) },
       confidants: { ...(parsed.confidants ?? {}) },
@@ -1732,8 +1738,10 @@ export function getEquipmentShopPrice(defId: string): number {
     white: 450,
     blue: 1400,
     green: 3600,
-    gold: 8500,
-    red: 18000,
+    yellow: 7500,
+    red: 15000,
+    purple: 30000,
+    orange: 60000,
   };
   return priceMap[def.quality];
 }

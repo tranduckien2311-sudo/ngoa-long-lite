@@ -246,6 +246,10 @@ export interface ConfidantDef {
   perLevelPct: number;
   maxLevel: number;
   bio: string;
+  quality?: Quality;
+  itemId?: string;
+  favoriteItem?: string;
+  source?: string;
 }
 
 export const CONFIDANTS: Array<ConfidantDef> = [
@@ -385,7 +389,10 @@ function randomIntInclusive(min: number, max: number): number {
 }
 
 export function rollEquipmentSubstats(quality: Quality): EquipmentSubstat[] {
-  const count = quality === 'gold' || quality === 'red' ? 2 : 1;
+  const count =
+    quality === 'yellow' || quality === 'red' || quality === 'purple' || quality === 'orange'
+      ? 2
+      : 1;
   const available = [...SUBSTAT_POOL];
   const results: EquipmentSubstat[] = [];
 
@@ -414,11 +421,15 @@ export function getReforgeCost(quality: Quality): { silver: number; gold: number
     case 'blue':
       return { silver: 3500, gold: 0 };
     case 'green':
-      return { silver: 7500, gold: 10 };
-    case 'gold':
-      return { silver: 16000, gold: 25 };
+      return { silver: 7500, gold: 5 };
+    case 'yellow':
+      return { silver: 12000, gold: 15 };
     case 'red':
-      return { silver: 35000, gold: 60 };
+      return { silver: 20000, gold: 30 };
+    case 'purple':
+      return { silver: 32000, gold: 50 };
+    case 'orange':
+      return { silver: 50000, gold: 80 };
     default:
       return { silver: 8000, gold: 10 };
   }
@@ -433,242 +444,1245 @@ export interface ArenaRankDef {
   bossName: string;
   recommendedPower: number;
   formationId: FormationId;
-  firstReward: { silver: number; gold: number; prestige: number; merit: number };
-  repeatReward: { silver: number; merit: number; prestige: number };
+  enemies: StageDef['enemies'];
+  firstReward: {
+    silver: number;
+    gold: number;
+    prestige: number;
+    merit: number;
+    food?: number;
+    dropEquipmentIds?: string[];
+  };
+  repeatReward: {
+    silver: number;
+    gold?: number;
+    merit: number;
+    prestige: number;
+    food?: number;
+    dropEquipmentIds?: string[];
+  };
 }
 
 export const ARENA_RANKS: Array<ArenaRankDef> = [
   {
-    rank: 20,
-    title: 'Giang Đông Tân Tinh',
-    bossGeneralId: 'da_qiao',
-    bossName: 'Đại Kiều',
-    recommendedPower: 12000,
-    formationId: 'crane_wing',
-    firstReward: { silver: 6000, gold: 40, prestige: 300, merit: 500 },
-    repeatReward: { silver: 2000, merit: 200, prestige: 100 },
+    "rank": 20,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "pei_yuanshao",
+    "bossName": "Bùi Nguyên Thiệu",
+    "recommendedPower": 5000,
+    "formationId": "fish_scale",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "pei_yuanshao",
+        "level": 30,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "lu_zhi",
+        "level": 30,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "gongsun_zan",
+        "level": 30,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 30,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 2500,
+      "gold": 10,
+      "merit": 50,
+      "prestige": 100,
+      "food": 1250,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 500,
+      "gold": 0,
+      "merit": 10,
+      "prestige": 20,
+      "food": 250,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 19,
-    title: 'Thanh Âm Du Dương',
-    bossGeneralId: 'xiao_qiao',
-    bossName: 'Tiểu Kiều',
-    recommendedPower: 15000,
-    formationId: 'fish_scale',
-    firstReward: { silver: 7500, gold: 45, prestige: 360, merit: 600 },
-    repeatReward: { silver: 2400, merit: 240, prestige: 120 },
+    "rank": 19,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "lu_zhi",
+    "bossName": "Lư Thực",
+    "recommendedPower": 8000,
+    "formationId": "arrow_head",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "lu_zhi",
+        "level": 35,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "pei_yuanshao",
+        "level": 35,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "gongsun_zan",
+        "level": 35,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 35,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 4000,
+      "gold": 20,
+      "merit": 75,
+      "prestige": 150,
+      "food": 2000,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 800,
+      "gold": 0,
+      "merit": 12,
+      "prestige": 25,
+      "food": 400,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 18,
-    title: 'Lạc Thủy Tiên Tử',
-    bossGeneralId: 'zhen_ji',
-    bossName: 'Chân Cơ',
-    recommendedPower: 18500,
-    formationId: 'square_circle',
-    firstReward: { silver: 9000, gold: 50, prestige: 420, merit: 720 },
-    repeatReward: { silver: 2900, merit: 280, prestige: 140 },
+    "rank": 18,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "gongsun_zan",
+    "bossName": "Công Tôn Toản",
+    "recommendedPower": 12000,
+    "formationId": "crane_wing",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "gongsun_zan",
+        "level": 40,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "lu_zhi",
+        "level": 40,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "pei_yuanshao",
+        "level": 40,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 40,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 6000,
+      "gold": 30,
+      "merit": 100,
+      "prestige": 200,
+      "food": 3000,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 1200,
+      "gold": 0,
+      "merit": 15,
+      "prestige": 30,
+      "food": 600,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 17,
-    title: 'Cơ Quan Diệu Thủ',
-    bossGeneralId: 'yue_ying',
-    bossName: 'Hoàng Nguyệt Anh',
-    recommendedPower: 22500,
-    formationId: 'long_snake',
-    firstReward: { silver: 11000, gold: 55, prestige: 500, merit: 850 },
-    repeatReward: { silver: 3400, merit: 330, prestige: 165 },
+    "rank": 17,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "hua_tuo",
+    "bossName": "Hoa Đà",
+    "recommendedPower": 18000,
+    "formationId": "square_circle",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "gongsun_zan",
+        "level": 45,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "lu_zhi",
+        "level": 45,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "pei_yuanshao",
+        "level": 45,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "hua_tuo",
+        "level": 45,
+        "troopType": "healer",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "zhang_jiao",
+        "level": 45,
+        "troopType": "strategist",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 9000,
+      "gold": 40,
+      "merit": 125,
+      "prestige": 250,
+      "food": 4500,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 1800,
+      "gold": 0,
+      "merit": 17,
+      "prestige": 35,
+      "food": 900,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 16,
-    title: 'Bế Nguyệt Khuynh Thành',
-    bossGeneralId: 'diao_chan',
-    bossName: 'Điêu Thuyền',
-    recommendedPower: 27000,
-    formationId: 'crane_wing',
-    firstReward: { silver: 13000, gold: 65, prestige: 580, merit: 1000 },
-    repeatReward: { silver: 4000, merit: 380, prestige: 190 },
+    "rank": 16,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "yuan_shao",
+    "bossName": "Viên Thiệu",
+    "recommendedPower": 26000,
+    "formationId": "chaos_sword",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "yuan_shao",
+        "level": 50,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "gongsun_zan",
+        "level": 50,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "lu_zhi",
+        "level": 50,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "hua_tuo",
+        "level": 50,
+        "troopType": "healer",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "zhang_jiao",
+        "level": 50,
+        "troopType": "strategist",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 13000,
+      "gold": 50,
+      "merit": 150,
+      "prestige": 300,
+      "food": 6500,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 2600,
+      "gold": 0,
+      "merit": 20,
+      "prestige": 40,
+      "food": 1300,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 15,
-    title: 'Bách Bộ Xuyên Dương',
-    bossGeneralId: 'huang_zhong',
-    bossName: 'Hoàng Trung',
-    recommendedPower: 32000,
-    formationId: 'crane_wing',
-    firstReward: { silver: 15500, gold: 75, prestige: 680, merit: 1150 },
-    repeatReward: { silver: 4700, merit: 440, prestige: 220 },
+    "rank": 15,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "zhang_jiao",
+    "bossName": "Trương Giác",
+    "recommendedPower": 36000,
+    "formationId": "long_snake",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "yuan_shao",
+        "level": 55,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "gongsun_zan",
+        "level": 55,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "zhang_jiao",
+        "level": 55,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 4,
+        "generalId": "hua_tuo",
+        "level": 55,
+        "troopType": "healer",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "jia_xu",
+        "level": 55,
+        "troopType": "strategist",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 18000,
+      "gold": 60,
+      "merit": 175,
+      "prestige": 350,
+      "food": 9000,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 3600,
+      "gold": 0,
+      "merit": 22,
+      "prestige": 45,
+      "food": 1800,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 14,
-    title: 'Cẩm Phàm Đấu Tướng',
-    bossGeneralId: 'gan_ning',
-    bossName: 'Cam Ninh',
-    recommendedPower: 38000,
-    formationId: 'arrow_head',
-    firstReward: { silver: 18000, gold: 85, prestige: 780, merit: 1350 },
-    repeatReward: { silver: 5500, merit: 510, prestige: 255 },
+    "rank": 14,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "jia_xu",
+    "bossName": "Giả Hủ",
+    "recommendedPower": 48000,
+    "formationId": "fish_scale",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "yuan_shao",
+        "level": 60,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "gongsun_zan",
+        "level": 60,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "zhang_jiao",
+        "level": 60,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "jia_xu",
+        "level": 60,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 4,
+        "generalId": "hua_tuo",
+        "level": 60,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 24000,
+      "gold": 70,
+      "merit": 200,
+      "prestige": 400,
+      "food": 12000,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 4800,
+      "gold": 0,
+      "merit": 25,
+      "prestige": 50,
+      "food": 2400,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 13,
-    title: 'Độc Nhãn Thương Lang',
-    bossGeneralId: 'xiahou_dun',
-    bossName: 'Hạ Hầu Đôn',
-    recommendedPower: 45000,
-    formationId: 'fish_scale',
-    firstReward: { silver: 21500, gold: 95, prestige: 900, merit: 1550 },
-    repeatReward: { silver: 6400, merit: 590, prestige: 295 },
+    "rank": 13,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "huang_zhong",
+    "bossName": "Hoàng Trung",
+    "recommendedPower": 62000,
+    "formationId": "arrow_head",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "huang_zhong",
+        "level": 65,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "yuan_shao",
+        "level": 65,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "gongsun_zan",
+        "level": 65,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 4,
+        "generalId": "jia_xu",
+        "level": 65,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 65,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 31000,
+      "gold": 80,
+      "merit": 225,
+      "prestige": 450,
+      "food": 15500,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 6200,
+      "gold": 0,
+      "merit": 27,
+      "prestige": 55,
+      "food": 3100,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 12,
-    title: 'Cẩm Mã Siêu Phàm',
-    bossGeneralId: 'ma_chao',
-    bossName: 'Mã Siêu',
-    recommendedPower: 53000,
-    formationId: 'arrow_head',
-    firstReward: { silver: 25500, gold: 110, prestige: 1050, merit: 1800 },
-    repeatReward: { silver: 7500, merit: 680, prestige: 340 },
+    "rank": 12,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "jiang_wei",
+    "bossName": "Khương Duy",
+    "recommendedPower": 78000,
+    "formationId": "crane_wing",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "huang_zhong",
+        "level": 70,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "jiang_wei",
+        "level": 70,
+        "troopType": "spear",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "yuan_shao",
+        "level": 70,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 4,
+        "generalId": "jia_xu",
+        "level": 70,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 70,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 39000,
+      "gold": 90,
+      "merit": 250,
+      "prestige": 500,
+      "food": 19500,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 7800,
+      "gold": 0,
+      "merit": 30,
+      "prestige": 60,
+      "food": 3900,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 11,
-    title: 'Uy Chấn Tiêu Dao Tân',
-    bossGeneralId: 'zhang_liao',
-    bossName: 'Trương Liêu',
-    recommendedPower: 62000,
-    formationId: 'chaos_sword',
-    firstReward: { silver: 30000, gold: 125, prestige: 1200, merit: 2100 },
-    repeatReward: { silver: 8700, merit: 780, prestige: 390 },
+    "rank": 11,
+    "title": "Võ Tướng Lôi Đài",
+    "bossGeneralId": "taishi_ci",
+    "bossName": "Thái Sử Từ",
+    "recommendedPower": 96000,
+    "formationId": "square_circle",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "taishi_ci",
+        "level": 75,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 1,
+        "generalId": "huang_zhong",
+        "level": 75,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "jiang_wei",
+        "level": 75,
+        "troopType": "spear",
+        "awakened": false
+      },
+      {
+        "slot": 4,
+        "generalId": "jia_xu",
+        "level": 75,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "hua_tuo",
+        "level": 75,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 48000,
+      "gold": 100,
+      "merit": 275,
+      "prestige": 550,
+      "food": 24000,
+      "dropEquipmentIds": []
+    },
+    "repeatReward": {
+      "silver": 9600,
+      "gold": 0,
+      "merit": 32,
+      "prestige": 65,
+      "food": 4800,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 10,
-    title: 'Vạn Nhân Địch',
-    bossGeneralId: 'zhang_fei',
-    bossName: 'Trương Phi',
-    recommendedPower: 72000,
-    formationId: 'arrow_head',
-    firstReward: { silver: 36000, gold: 145, prestige: 1400, merit: 2450 },
-    repeatReward: { silver: 10000, merit: 900, prestige: 450 },
+    "rank": 10,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "lu_meng",
+    "bossName": "Lữ Mông",
+    "recommendedPower": 118000,
+    "formationId": "chaos_sword",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "lu_meng",
+        "level": 80,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "taishi_ci",
+        "level": 80,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "huang_zhong",
+        "level": 80,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "jia_xu",
+        "level": 80,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 7,
+        "generalId": "hua_tuo",
+        "level": 80,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 59000,
+      "gold": 110,
+      "merit": 300,
+      "prestige": 600,
+      "food": 29500,
+      "dropEquipmentIds": [
+        "equip_weapon_red"
+      ]
+    },
+    "repeatReward": {
+      "silver": 11800,
+      "gold": 0,
+      "merit": 35,
+      "prestige": 70,
+      "food": 5900,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 9,
-    title: 'Nhân Đức Chi Chủ',
-    bossGeneralId: 'liu_bei',
-    bossName: 'Lưu Bị',
-    recommendedPower: 84000,
-    formationId: 'square_circle',
-    firstReward: { silver: 43000, gold: 165, prestige: 1650, merit: 2850 },
-    repeatReward: { silver: 11500, merit: 1050, prestige: 520 },
+    "rank": 9,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "gan_ning",
+    "bossName": "Cam Ninh",
+    "recommendedPower": 142000,
+    "formationId": "long_snake",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "gan_ning",
+        "level": 85,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "lu_meng",
+        "level": 85,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "taishi_ci",
+        "level": 85,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "jia_xu",
+        "level": 85,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 7,
+        "generalId": "hua_tuo",
+        "level": 85,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 71000,
+      "gold": 120,
+      "merit": 325,
+      "prestige": 650,
+      "food": 35500,
+      "dropEquipmentIds": [
+        "equip_armor_red"
+      ]
+    },
+    "repeatReward": {
+      "silver": 14200,
+      "gold": 0,
+      "merit": 37,
+      "prestige": 75,
+      "food": 7100,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 8,
-    title: 'Bích Nhãn Giang Đông',
-    bossGeneralId: 'sun_quan',
-    bossName: 'Tôn Quyền',
-    recommendedPower: 97000,
-    formationId: 'fish_scale',
-    firstReward: { silver: 51000, gold: 190, prestige: 1900, merit: 3300 },
-    repeatReward: { silver: 13200, merit: 1200, prestige: 600 },
+    "rank": 8,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "xiahou_yuan",
+    "bossName": "Hạ Hầu Uyên",
+    "recommendedPower": 170000,
+    "formationId": "fish_scale",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "xiahou_yuan",
+        "level": 90,
+        "troopType": "archer",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "gan_ning",
+        "level": 90,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "lu_meng",
+        "level": 90,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "jia_xu",
+        "level": 90,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 7,
+        "generalId": "hua_tuo",
+        "level": 90,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 85000,
+      "gold": 130,
+      "merit": 350,
+      "prestige": 700,
+      "food": 42500,
+      "dropEquipmentIds": [
+        "equip_cloak_red"
+      ]
+    },
+    "repeatReward": {
+      "silver": 17000,
+      "gold": 0,
+      "merit": 40,
+      "prestige": 80,
+      "food": 8500,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 7,
-    title: 'Đông Ngô Đại Đô Đốc',
-    bossGeneralId: 'zhou_yu',
-    bossName: 'Chu Du',
-    recommendedPower: 112000,
-    formationId: 'crane_wing',
-    firstReward: { silver: 60000, gold: 220, prestige: 2200, merit: 3800 },
-    repeatReward: { silver: 15200, merit: 1380, prestige: 690 },
+    "rank": 7,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "xiahou_dun",
+    "bossName": "Hạ Hầu Đôn",
+    "recommendedPower": 200000,
+    "formationId": "arrow_head",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "xiahou_dun",
+        "level": 95,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "xiahou_yuan",
+        "level": 95,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "gan_ning",
+        "level": 95,
+        "troopType": "cavalry",
+        "awakened": false
+      },
+      {
+        "slot": 3,
+        "generalId": "lu_meng",
+        "level": 95,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 6,
+        "generalId": "jia_xu",
+        "level": 95,
+        "troopType": "strategist",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 100000,
+      "gold": 140,
+      "merit": 375,
+      "prestige": 750,
+      "food": 50000,
+      "dropEquipmentIds": [
+        "equip_shield_red"
+      ]
+    },
+    "repeatReward": {
+      "silver": 20000,
+      "gold": 0,
+      "merit": 42,
+      "prestige": 85,
+      "food": 10000,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 6,
-    title: 'Lang Cố Quỷ Tài',
-    bossGeneralId: 'sima_yi',
-    bossName: 'Tư Mã Ý',
-    recommendedPower: 129000,
-    formationId: 'square_circle',
-    firstReward: { silver: 72000, gold: 255, prestige: 2600, merit: 4400 },
-    repeatReward: { silver: 17500, merit: 1600, prestige: 800 },
+    "rank": 6,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "zhang_liao",
+    "bossName": "Trương Liêu",
+    "recommendedPower": 235000,
+    "formationId": "crane_wing",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "zhang_liao",
+        "level": 100,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "xiahou_dun",
+        "level": 100,
+        "troopType": "infantry",
+        "awakened": false
+      },
+      {
+        "slot": 2,
+        "generalId": "xiahou_yuan",
+        "level": 100,
+        "troopType": "archer",
+        "awakened": false
+      },
+      {
+        "slot": 7,
+        "generalId": "jia_xu",
+        "level": 100,
+        "troopType": "strategist",
+        "awakened": false
+      },
+      {
+        "slot": 8,
+        "generalId": "hua_tuo",
+        "level": 100,
+        "troopType": "healer",
+        "awakened": false
+      }
+    ],
+    "firstReward": {
+      "silver": 117500,
+      "gold": 150,
+      "merit": 400,
+      "prestige": 800,
+      "food": 58750,
+      "dropEquipmentIds": [
+        "equip_horse_red"
+      ]
+    },
+    "repeatReward": {
+      "silver": 23500,
+      "gold": 0,
+      "merit": 45,
+      "prestige": 90,
+      "food": 11750,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 5,
-    title: 'Loạn Thế Gian Hùng',
-    bossGeneralId: 'cao_cao',
-    bossName: 'Tào Tháo',
-    recommendedPower: 148000,
-    formationId: 'fish_scale',
-    firstReward: { silver: 86000, gold: 300, prestige: 3100, merit: 5200 },
-    repeatReward: { silver: 20500, merit: 1850, prestige: 930 },
+    "rank": 5,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "sun_ce",
+    "bossName": "Tôn Sách",
+    "recommendedPower": 275000,
+    "formationId": "square_circle",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "sun_ce",
+        "level": 105,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "zhang_liao",
+        "level": 105,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 2,
+        "generalId": "xiahou_dun",
+        "level": 105,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 6,
+        "generalId": "guo_jia",
+        "level": 105,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 8,
+        "generalId": "hua_tuo",
+        "level": 105,
+        "troopType": "healer",
+        "awakened": true
+      }
+    ],
+    "firstReward": {
+      "silver": 137500,
+      "gold": 160,
+      "merit": 425,
+      "prestige": 850,
+      "food": 68750,
+      "dropEquipmentIds": [
+        "equip_weapon_purple"
+      ]
+    },
+    "repeatReward": {
+      "silver": 27500,
+      "gold": 0,
+      "merit": 47,
+      "prestige": 95,
+      "food": 13750,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 4,
-    title: 'Thường Sơn Triệu Tử Long',
-    bossGeneralId: 'zhao_yun',
-    bossName: 'Triệu Vân',
-    recommendedPower: 170000,
-    formationId: 'long_snake',
-    firstReward: { silver: 105000, gold: 350, prestige: 3700, merit: 6200 },
-    repeatReward: { silver: 24000, merit: 2150, prestige: 1080 },
+    "rank": 4,
+    "title": "Danh Tướng Lôi Đài",
+    "bossGeneralId": "lu_xun",
+    "bossName": "Lục Tốn",
+    "recommendedPower": 320000,
+    "formationId": "chaos_sword",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "sun_ce",
+        "level": 110,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "zhang_liao",
+        "level": 110,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 3,
+        "generalId": "lu_xun",
+        "level": 110,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 6,
+        "generalId": "guo_jia",
+        "level": 110,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 8,
+        "generalId": "hua_tuo",
+        "level": 110,
+        "troopType": "healer",
+        "awakened": true
+      }
+    ],
+    "firstReward": {
+      "silver": 160000,
+      "gold": 170,
+      "merit": 450,
+      "prestige": 900,
+      "food": 80000,
+      "dropEquipmentIds": [
+        "equip_armor_purple"
+      ]
+    },
+    "repeatReward": {
+      "silver": 32000,
+      "gold": 0,
+      "merit": 50,
+      "prestige": 100,
+      "food": 16000,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 3,
-    title: 'Võ Thánh Quan Công',
-    bossGeneralId: 'guan_yu',
-    bossName: 'Quan Vũ',
-    recommendedPower: 195000,
-    formationId: 'chaos_sword',
-    firstReward: { silver: 128000, gold: 420, prestige: 4500, merit: 7400 },
-    repeatReward: { silver: 28500, merit: 2500, prestige: 1260 },
+    "rank": 3,
+    "title": "Tam Quốc Bá Chủ",
+    "bossGeneralId": "zhou_yu",
+    "bossName": "Chu Du",
+    "recommendedPower": 370000,
+    "formationId": "long_snake",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "sun_ce",
+        "level": 115,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "zhang_liao",
+        "level": 115,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 2,
+        "generalId": "lu_xun",
+        "level": 115,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 3,
+        "generalId": "zhou_yu",
+        "level": 115,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 6,
+        "generalId": "guo_jia",
+        "level": 115,
+        "troopType": "strategist",
+        "awakened": true
+      }
+    ],
+    "firstReward": {
+      "silver": 185000,
+      "gold": 180,
+      "merit": 475,
+      "prestige": 950,
+      "food": 92500,
+      "dropEquipmentIds": [
+        "equip_cloak_purple"
+      ]
+    },
+    "repeatReward": {
+      "silver": 37000,
+      "gold": 0,
+      "merit": 52,
+      "prestige": 105,
+      "food": 18500,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 2,
-    title: 'Ngọa Long Tiên Sinh',
-    bossGeneralId: 'zhuge_liang',
-    bossName: 'Gia Cát Lượng',
-    recommendedPower: 225000,
-    formationId: 'square_circle',
-    firstReward: { silver: 158000, gold: 500, prestige: 5500, merit: 9000 },
-    repeatReward: { silver: 34000, merit: 3000, prestige: 1500 },
+    "rank": 2,
+    "title": "Tam Quốc Bá Chủ",
+    "bossGeneralId": "cao_cao",
+    "bossName": "Tào Tháo",
+    "recommendedPower": 430000,
+    "formationId": "fish_scale",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "zhang_liao",
+        "level": 120,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "xiahou_dun",
+        "level": 120,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 3,
+        "generalId": "cao_cao",
+        "level": 120,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 5,
+        "generalId": "guo_jia",
+        "level": 120,
+        "troopType": "strategist",
+        "awakened": true
+      },
+      {
+        "slot": 7,
+        "generalId": "hua_tuo",
+        "level": 120,
+        "troopType": "healer",
+        "awakened": true
+      }
+    ],
+    "firstReward": {
+      "silver": 215000,
+      "gold": 190,
+      "merit": 500,
+      "prestige": 1000,
+      "food": 107500,
+      "dropEquipmentIds": [
+        "equip_shield_purple"
+      ]
+    },
+    "repeatReward": {
+      "silver": 43000,
+      "gold": 0,
+      "merit": 55,
+      "prestige": 110,
+      "food": 21500,
+      "dropEquipmentIds": []
+    }
   },
   {
-    rank: 1,
-    title: 'Thiên Hạ Đệ Nhất',
-    bossGeneralId: 'lu_bu',
-    bossName: 'Lữ Bố',
-    recommendedPower: 265000,
-    formationId: 'chaos_sword',
-    firstReward: { silver: 220000, gold: 800, prestige: 8000, merit: 12000 },
-    repeatReward: { silver: 45000, merit: 4000, prestige: 2000 },
-  },
-];
-
-const ARENA_FORMATION_SLOTS: Record<FormationId, readonly [number, number, number, number, number]> = {
-  fish_scale: [4, 1, 7, 3, 5],
-  arrow_head: [4, 1, 2, 5, 8],
-  crane_wing: [4, 0, 2, 6, 8],
-  square_circle: [4, 1, 3, 5, 7],
-  chaos_sword: [4, 0, 3, 5, 8],
-  long_snake: [4, 3, 5, 1, 7],
-};
-
-const ARENA_COMPANION_POOL: readonly string[] = [
-  'xiahou_dun',
-  'gan_ning',
-  'huang_zhong',
-  'ma_chao',
-  'zhang_liao',
-  'zhang_fei',
-  'zhou_yu',
-  'sima_yi',
-  'zhao_yun',
-  'guan_yu',
-  'zhuge_liang',
-  'cao_cao',
-  'liu_bei',
-  'sun_quan',
-  'diao_chan',
-  'da_qiao',
-  'xiao_qiao',
-  'zhen_ji',
-  'yue_ying',
+    "rank": 1,
+    "title": "Thiên Hạ Đệ Nhất",
+    "bossGeneralId": "lu_bu",
+    "bossName": "Lữ Bố",
+    "recommendedPower": 500000,
+    "formationId": "arrow_head",
+    "enemies": [
+      {
+        "slot": 0,
+        "generalId": "lu_bu",
+        "level": 125,
+        "troopType": "cavalry",
+        "awakened": true
+      },
+      {
+        "slot": 1,
+        "generalId": "dian_wei",
+        "level": 125,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 2,
+        "generalId": "xu_chu",
+        "level": 125,
+        "troopType": "infantry",
+        "awakened": true
+      },
+      {
+        "slot": 7,
+        "generalId": "zhen_ji",
+        "level": 125,
+        "troopType": "dancer",
+        "awakened": true
+      },
+      {
+        "slot": 8,
+        "generalId": "hua_tuo",
+        "level": 125,
+        "troopType": "healer",
+        "awakened": true
+      }
+    ],
+    "firstReward": {
+      "silver": 250000,
+      "gold": 200,
+      "merit": 525,
+      "prestige": 1050,
+      "food": 125000,
+      "dropEquipmentIds": [
+        "equip_weapon_orange"
+      ]
+    },
+    "repeatReward": {
+      "silver": 50000,
+      "gold": 0,
+      "merit": 57,
+      "prestige": 115,
+      "food": 25000,
+      "dropEquipmentIds": []
+    }
+  }
 ];
 
 export function generateArenaStage(rank: number): StageDef {
@@ -676,31 +1690,6 @@ export function generateArenaStage(rank: number): StageDef {
   const entry =
     ARENA_RANKS.find((r) => r.rank === clampedRank) ??
     ARENA_RANKS[0]!;
-
-  const tierIndex = 20 - clampedRank; // 0 (Rank 20) .. 19 (Rank 1)
-  const enemyCount = clampedRank >= 16 ? 3 : clampedRank >= 10 ? 4 : 5;
-  const baseLevel = 22 + tierIndex * 2;
-  const bossLevel = baseLevel + 3;
-  const slots = ARENA_FORMATION_SLOTS[entry.formationId];
-
-  const companions = ARENA_COMPANION_POOL.filter((id) => id !== entry.bossGeneralId);
-  const enemies: StageDef['enemies'] = [
-    {
-      slot: slots[0],
-      generalId: entry.bossGeneralId,
-      level: bossLevel,
-    },
-  ];
-
-  for (let i = 1; i < enemyCount; i += 1) {
-    const companionId =
-      companions[(tierIndex * 3 + i * 5) % companions.length] ?? 'xiahou_dun';
-    enemies.push({
-      slot: slots[i] ?? i,
-      generalId: companionId,
-      level: baseLevel,
-    });
-  }
 
   return {
     id: `arena_r${clampedRank}`,
@@ -710,12 +1699,16 @@ export function generateArenaStage(rank: number): StageDef {
     description: `Khiêu chiến ${entry.bossName} tranh đoạt vị trí Hạng ${clampedRank} — ${entry.title}.`,
     recommendedPower: entry.recommendedPower,
     formationId: entry.formationId,
-    enemies,
+    enemies: entry.enemies.map((e) => ({ ...e })),
     reward: {
       silver: entry.repeatReward.silver,
       merit: entry.repeatReward.merit,
       prestige: entry.repeatReward.prestige,
-      gold: clampedRank <= 5 ? 30 : 10,
+      gold: entry.repeatReward.gold ?? (clampedRank <= 5 ? 30 : 10),
+      dropEquipmentIds: entry.firstReward.dropEquipmentIds?.length
+        ? entry.firstReward.dropEquipmentIds
+        : undefined,
+      dropChance: entry.firstReward.dropEquipmentIds?.length ? 0.5 : undefined,
     },
   };
 }

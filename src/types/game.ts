@@ -1,7 +1,7 @@
 export type Faction = 'wei' | 'shu' | 'wu' | 'neutral';
 export type PlayerFaction = 'wei' | 'shu' | 'wu';
 
-export type Quality = 'white' | 'blue' | 'green' | 'gold' | 'red';
+export type Quality = 'white' | 'blue' | 'green' | 'yellow' | 'red' | 'purple' | 'orange';
 
 export type TroopType =
   | 'infantry'
@@ -155,6 +155,7 @@ export interface EquipmentDef {
   growthPerLevel: number;
   statLabel: string;
   description: string;
+  imageId?: string;
 }
 
 export interface OwnedEquipment {

@@ -1,1213 +1,3898 @@
 import { CampaignDef, EnemySlotDef, FormationId, StageDef } from '../types/game';
-import { EXTRA_MUSE_CAMPAIGNS } from './campaignsExtra';
 import { FORMATIONS } from './formations';
 import { GENERAL_LIST } from './generals';
+import { EXTRA_MUSE_CAMPAIGNS } from './campaignsExtra';
+
+const BASE_CAMPAIGNS: CampaignDef[] = [
+  {
+    "id": "ch1_yellow_turban",
+    "name": "Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa",
+    "era": "Khởi nghĩa Hoàng Cân (184)",
+    "description": "Trương Giác dựng cờ Thái Bình Đạo, khởi nghĩa Hoàng Cân. Người chơi dẫn quân dẹp loạn, mở đầu hành trình Tam Quốc.",
+    "stages": [
+      {
+        "id": "ch1_s1",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Tiền Quân Hoàng Cân",
+        "bossName": "Quan Vũ",
+        "description": "Tiền quân của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.1, lực chiến đề xuất 500",
+        "recommendedPower": 500,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 1,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.83
+          },
+          {
+            "slot": 1,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 1,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.83
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 1,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 0.83
+          }
+        ],
+        "reward": {
+          "silver": 190,
+          "merit": 17,
+          "prestige": 0,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_white"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch1_s2",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Tả Quân Hoàng Cân",
+        "bossName": "Hạ Hầu Đôn",
+        "description": "Tả quân của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.2, lực chiến đề xuất 800",
+        "recommendedPower": 800,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 2,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.86
+          },
+          {
+            "slot": 1,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 2,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.86
+          },
+          {
+            "slot": 4,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 2,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 0.86
+          }
+        ],
+        "reward": {
+          "silver": 260,
+          "merit": 22,
+          "prestige": 0,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_white"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch1_s3",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Hữu Quân Hoàng Cân",
+        "bossName": "Trương Phi",
+        "description": "Hữu quân của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.2, lực chiến đề xuất 1.100",
+        "recommendedPower": 1100,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 2,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 0.86
+          },
+          {
+            "slot": 1,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 2,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.86
+          },
+          {
+            "slot": 4,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 2,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 0.86
+          }
+        ],
+        "reward": {
+          "silver": 260,
+          "merit": 22,
+          "prestige": 0,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_white"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch1_s4",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Trung Quân Hoàng Cân",
+        "bossName": "Lưu Bị",
+        "description": "Trung quân của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.3, lực chiến đề xuất 1.500",
+        "recommendedPower": 1500,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 3,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.89
+          },
+          {
+            "slot": 1,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 3,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.89
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 3,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 0.89
+          }
+        ],
+        "reward": {
+          "silver": 330,
+          "merit": 27,
+          "prestige": 0,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_white"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch1_s5",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Hậu Quân Hoàng Cân",
+        "bossName": "Bùi Nguyên Thiệu",
+        "description": "Hậu quân của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.3, lực chiến đề xuất 1.900",
+        "recommendedPower": 1900,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 3,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.89
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 3,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 0.89
+          },
+          {
+            "slot": 4,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 3,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 0.89
+          },
+          {
+            "slot": 7,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 3,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 0.89
+          }
+        ],
+        "reward": {
+          "silver": 450,
+          "merit": 52,
+          "prestige": 3,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_cloak_white"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch1_s6",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Tinh Anh I — Cừ Soái Hoàng Cân",
+        "bossName": "Quan Vũ",
+        "description": "Tinh Anh I của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.4, lực chiến đề xuất 2.400",
+        "recommendedPower": 2400,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 4,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 1,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 4,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 4,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 7,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 4,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 0.97
+          }
+        ],
+        "reward": {
+          "silver": 400,
+          "merit": 32,
+          "prestige": 1,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_white"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch1_s7",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Tinh Anh II — Lôi Công Tướng Quân",
+        "bossName": "Hạ Hầu Đôn",
+        "description": "Tinh Anh II của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.4, lực chiến đề xuất 2.900",
+        "recommendedPower": 2900,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 4,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 1,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 4,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 4,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 4,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 0.97
+          },
+          {
+            "slot": 7,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 4,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 0.97
+          }
+        ],
+        "reward": {
+          "silver": 400,
+          "merit": 32,
+          "prestige": 1,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_white"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch1_s8",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Tinh Anh III — Nhân Công Tướng Quân",
+        "bossName": "Trương Phi",
+        "description": "Tinh Anh III của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.5, lực chiến đề xuất 3.500",
+        "recommendedPower": 3500,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 5,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 1,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 5,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 4,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 5,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 7,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 5,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.0
+          }
+        ],
+        "reward": {
+          "silver": 470,
+          "merit": 37,
+          "prestige": 1,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_white"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch1_s9",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Phó Tướng — Địa Công Tướng Quân",
+        "bossName": "Lưu Bị",
+        "description": "Phó tướng của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.5, lực chiến đề xuất 4.200",
+        "recommendedPower": 4200,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 5,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 1,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 5,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 5,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.0
+          },
+          {
+            "slot": 7,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 5,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.0
+          }
+        ],
+        "reward": {
+          "silver": 470,
+          "merit": 37,
+          "prestige": 1,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_white"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch1_s10",
+        "chapterId": "ch1_yellow_turban",
+        "name": "Boss — Trương Giác, Giáo Chủ Thái Bình Đạo",
+        "bossName": "Trương Giác",
+        "description": "Boss Thủ Lĩnh của Thế Lực Trương Giác — Hoàng Cân Khởi Nghĩa. Địch Lv.6, lực chiến đề xuất 4.800",
+        "recommendedPower": 4800,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 6,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.13
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 6,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.13
+          },
+          {
+            "slot": 2,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 6,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.13
+          },
+          {
+            "slot": 4,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 6,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.13
+          },
+          {
+            "slot": 7,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 6,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 1.13
+          }
+        ],
+        "reward": {
+          "silver": 840,
+          "merit": 102,
+          "prestige": 10,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_shield_white",
+            "equip_talisman_white",
+            "equip_cloak_white"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "zhang_jiao",
+          "captureChance": 0.15
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch2_dong_zhuo",
+    "name": "Thế Lực Đổng Trác — Hổ Lao Quan",
+    "era": "Đổng Trác loạn triều (190)",
+    "description": "Mười tám lộ chư hầu hội minh đánh Đổng Trác. Hổ Lao Quan hiểm trở, Hoa Hùng trấn ải, Lữ Bố uy chấn thiên hạ.",
+    "stages": [
+      {
+        "id": "ch2_s1",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Tiền Quân Tây Lương",
+        "bossName": "Trương Liêu",
+        "description": "Tiền quân của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.7, lực chiến đề xuất 5.500",
+        "recommendedPower": 5500,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 7,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.01
+          },
+          {
+            "slot": 1,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 7,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.01
+          },
+          {
+            "slot": 4,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 7,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.01
+          }
+        ],
+        "reward": {
+          "silver": 610,
+          "merit": 47,
+          "prestige": 2,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_white"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch2_s2",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Tả Quân Tây Lương",
+        "bossName": "Điển Vi",
+        "description": "Tả quân của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.8, lực chiến đề xuất 6.300",
+        "recommendedPower": 6300,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 8,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.04
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_bu",
+            "name": "Lữ Bố",
+            "level": 8,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.04
+          },
+          {
+            "slot": 4,
+            "generalId": "diao_chan",
+            "name": "Điêu Thuyền",
+            "level": 8,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.04
+          }
+        ],
+        "reward": {
+          "silver": 680,
+          "merit": 52,
+          "prestige": 3,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_white"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch2_s3",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Hữu Quân Tây Lương",
+        "bossName": "Bùi Nguyên Thiệu",
+        "description": "Hữu quân của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.8, lực chiến đề xuất 7.000",
+        "recommendedPower": 7000,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 8,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.04
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 8,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.04
+          },
+          {
+            "slot": 4,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 8,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 1.04
+          }
+        ],
+        "reward": {
+          "silver": 680,
+          "merit": 52,
+          "prestige": 3,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_white"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch2_s4",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Trung Quân Tây Lương",
+        "bossName": "Hứa Chử",
+        "description": "Trung quân của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.9, lực chiến đề xuất 7.800",
+        "recommendedPower": 7800,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 9,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.07
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 9,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.07
+          },
+          {
+            "slot": 4,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 9,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.07
+          }
+        ],
+        "reward": {
+          "silver": 750,
+          "merit": 57,
+          "prestige": 3,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_white"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch2_s5",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Hậu Quân Tây Lương",
+        "bossName": "Lữ Bố",
+        "description": "Hậu quân của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.9, lực chiến đề xuất 8.700",
+        "recommendedPower": 8700,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "lu_bu",
+            "name": "Lữ Bố",
+            "level": 9,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.07
+          },
+          {
+            "slot": 1,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 9,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.07
+          },
+          {
+            "slot": 4,
+            "generalId": "lu_zhi",
+            "name": "Lư Thực",
+            "level": 9,
+            "troopType": "drummer",
+            "awakened": false,
+            "statScale": 1.07
+          },
+          {
+            "slot": 7,
+            "generalId": "diao_chan",
+            "name": "Điêu Thuyền",
+            "level": 9,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.07
+          }
+        ],
+        "reward": {
+          "silver": 870,
+          "merit": 82,
+          "prestige": 6,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_book_white"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch2_s6",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Tinh Anh I — Phi Hùng Quân",
+        "bossName": "Trương Liêu",
+        "description": "Tinh Anh I của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.10, lực chiến đề xuất 9.500",
+        "recommendedPower": 9500,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 10,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 1,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 10,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 4,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 10,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 7,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 10,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 1.15
+          }
+        ],
+        "reward": {
+          "silver": 820,
+          "merit": 62,
+          "prestige": 4,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_blue"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch2_s7",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Tinh Anh II — Hổ Báo Kỵ",
+        "bossName": "Điển Vi",
+        "description": "Tinh Anh II của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.10, lực chiến đề xuất 10.400",
+        "recommendedPower": 10400,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 10,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_bu",
+            "name": "Lữ Bố",
+            "level": 10,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 4,
+            "generalId": "diao_chan",
+            "name": "Điêu Thuyền",
+            "level": 10,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.15
+          },
+          {
+            "slot": 7,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 10,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.15
+          }
+        ],
+        "reward": {
+          "silver": 820,
+          "merit": 62,
+          "prestige": 4,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_blue"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch2_s8",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Tinh Anh III — Tây Lương Thiết Kỵ",
+        "bossName": "Bùi Nguyên Thiệu",
+        "description": "Tinh Anh III của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.11, lực chiến đề xuất 11.300",
+        "recommendedPower": 11300,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 11,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 11,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 4,
+            "generalId": "hua_tuo",
+            "name": "Hoa Đà",
+            "level": 11,
+            "troopType": "healer",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 7,
+            "generalId": "lu_zhi",
+            "name": "Lư Thực",
+            "level": 11,
+            "troopType": "drummer",
+            "awakened": false,
+            "statScale": 1.18
+          }
+        ],
+        "reward": {
+          "silver": 890,
+          "merit": 67,
+          "prestige": 4,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_blue"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch2_s9",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Phó Tướng — Hoa Hùng Trấn Ải",
+        "bossName": "Hứa Chử",
+        "description": "Phó tướng của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.11, lực chiến đề xuất 12.300",
+        "recommendedPower": 12300,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 11,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 11,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 4,
+            "generalId": "guo_jia",
+            "name": "Quách Gia",
+            "level": 11,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.18
+          },
+          {
+            "slot": 7,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 11,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.18
+          }
+        ],
+        "reward": {
+          "silver": 890,
+          "merit": 67,
+          "prestige": 4,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_blue"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch2_s10",
+        "chapterId": "ch2_dong_zhuo",
+        "name": "Boss — Đổng Trác / Hoa Hùng, Hổ Lao Quan",
+        "bossName": "Đổng Trác / Hoa Hùng",
+        "description": "Boss Thủ Lĩnh của Thế Lực Đổng Trác — Hổ Lao Quan. Địch Lv.12, lực chiến đề xuất 13.300",
+        "recommendedPower": 13300,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "lu_bu",
+            "name": "Lữ Bố",
+            "level": 12,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.31
+          },
+          {
+            "slot": 1,
+            "generalId": "pei_yuanshao",
+            "name": "Bùi Nguyên Thiệu",
+            "level": 12,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.31
+          },
+          {
+            "slot": 2,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 12,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.31
+          },
+          {
+            "slot": 4,
+            "generalId": "lu_zhi",
+            "name": "Lư Thực",
+            "level": 12,
+            "troopType": "drummer",
+            "awakened": false,
+            "statScale": 1.31
+          },
+          {
+            "slot": 7,
+            "generalId": "diao_chan",
+            "name": "Điêu Thuyền",
+            "level": 12,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.31
+          }
+        ],
+        "reward": {
+          "silver": 1260,
+          "merit": 132,
+          "prestige": 13,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_talisman_blue",
+            "equip_cloak_blue",
+            "equip_book_white"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "pei_yuanshao",
+          "captureChance": 0.16
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch3_gongsun_zan",
+    "name": "Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng",
+    "era": "Chư hầu cát cứ (191–193)",
+    "description": "Công Tôn Toản hùng cứ U Châu với Bạch Mã Nghĩa Tòng. Triệu Vân còn là thiếu niên tướng dưới trướng, tài năng đã lộ.",
+    "stages": [
+      {
+        "id": "ch3_s1",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Tiền Quân Bạch Mã",
+        "bossName": "Viên Thiệu",
+        "description": "Tiền quân của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.13, lực chiến đề xuất 14.300",
+        "recommendedPower": 14300,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 13,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.19
+          },
+          {
+            "slot": 1,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 13,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.19
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 13,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.19
+          }
+        ],
+        "reward": {
+          "silver": 1030,
+          "merit": 77,
+          "prestige": 5,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_blue"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch3_s2",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Tả Quân Bạch Mã",
+        "bossName": "Trương Phi",
+        "description": "Tả quân của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.14, lực chiến đề xuất 15.300",
+        "recommendedPower": 15300,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 14,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.22
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 14,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.22
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 14,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.22
+          }
+        ],
+        "reward": {
+          "silver": 1100,
+          "merit": 82,
+          "prestige": 6,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_blue"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch3_s3",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Hữu Quân Bạch Mã",
+        "bossName": "Công Tôn Toản",
+        "description": "Hữu quân của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.14, lực chiến đề xuất 16.400",
+        "recommendedPower": 16400,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gongsun_zan",
+            "name": "Công Tôn Toản",
+            "level": 14,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.22
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 14,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.22
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 14,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.22
+          }
+        ],
+        "reward": {
+          "silver": 1100,
+          "merit": 82,
+          "prestige": 6,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_blue"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch3_s4",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Trung Quân Bạch Mã",
+        "bossName": "Viên Thiệu",
+        "description": "Trung quân của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.15, lực chiến đề xuất 17.500",
+        "recommendedPower": 17500,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 15,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.25
+          },
+          {
+            "slot": 1,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 15,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.25
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 15,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.25
+          }
+        ],
+        "reward": {
+          "silver": 1170,
+          "merit": 87,
+          "prestige": 6,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_green"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch3_s5",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Hậu Quân Bạch Mã",
+        "bossName": "Trương Phi",
+        "description": "Hậu quân của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.15, lực chiến đề xuất 18.600",
+        "recommendedPower": 18600,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 15,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.25
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 15,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.25
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 15,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.25
+          },
+          {
+            "slot": 7,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 15,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.25
+          }
+        ],
+        "reward": {
+          "silver": 1290,
+          "merit": 112,
+          "prestige": 9,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_armor_green"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch3_s6",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Tinh Anh I — Bạch Mã Nghĩa Tòng",
+        "bossName": "Công Tôn Toản",
+        "description": "Tinh Anh I của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.16, lực chiến đề xuất 19.700",
+        "recommendedPower": 19700,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gongsun_zan",
+            "name": "Công Tôn Toản",
+            "level": 16,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 16,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 16,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 7,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 16,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.33
+          }
+        ],
+        "reward": {
+          "silver": 1240,
+          "merit": 92,
+          "prestige": 7,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_green"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch3_s7",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Tinh Anh II — U Châu Đột Kỵ",
+        "bossName": "Viên Thiệu",
+        "description": "Tinh Anh II của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.16, lực chiến đề xuất 20.900",
+        "recommendedPower": 20900,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 16,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 1,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 16,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 16,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.33
+          },
+          {
+            "slot": 7,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 16,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.33
+          }
+        ],
+        "reward": {
+          "silver": 1240,
+          "merit": 92,
+          "prestige": 7,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch3_s8",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Tinh Anh III — Giới Kiều Tiền Phong",
+        "bossName": "Trương Phi",
+        "description": "Tinh Anh III của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.17, lực chiến đề xuất 22.100",
+        "recommendedPower": 22100,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 17,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 17,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 17,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 7,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 17,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.36
+          }
+        ],
+        "reward": {
+          "silver": 1310,
+          "merit": 97,
+          "prestige": 7,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_green"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch3_s9",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Phó Tướng — Nghiêm Cương",
+        "bossName": "Công Tôn Toản",
+        "description": "Phó tướng của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.17, lực chiến đề xuất 23.300",
+        "recommendedPower": 23300,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gongsun_zan",
+            "name": "Công Tôn Toản",
+            "level": 17,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 17,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 17,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.36
+          },
+          {
+            "slot": 7,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 17,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.36
+          }
+        ],
+        "reward": {
+          "silver": 1310,
+          "merit": 97,
+          "prestige": 7,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_green"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch3_s10",
+        "chapterId": "ch3_gongsun_zan",
+        "name": "Boss — Công Tôn Toản, Bạch Mã Tướng Quân",
+        "bossName": "Công Tôn Toản",
+        "description": "Boss Thủ Lĩnh của Thế Lực Công Tôn Toản — Bạch Mã Nghĩa Tòng. Địch Lv.18, lực chiến đề xuất 24.600",
+        "recommendedPower": 24600,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gongsun_zan",
+            "name": "Công Tôn Toản",
+            "level": 18,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.49
+          },
+          {
+            "slot": 1,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 18,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.49
+          },
+          {
+            "slot": 2,
+            "generalId": "xiahou_dun",
+            "name": "Hạ Hầu Đôn",
+            "level": 18,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.49
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 18,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.49
+          },
+          {
+            "slot": 7,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 18,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.49
+          }
+        ],
+        "reward": {
+          "silver": 1680,
+          "merit": 162,
+          "prestige": 16,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_cloak_green",
+            "equip_book_green",
+            "equip_armor_blue"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "gongsun_zan",
+          "captureChance": 0.16
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch4_yan_baihu",
+    "name": "Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt",
+    "era": "Tôn Sách bình Giang Đông (194–196)",
+    "description": "Nghiêm Bạch Hổ cát cứ Ngô Quận, hiệu xưng Đông Ngô Đức Vương. Tôn Sách dẫn quân độ Giang, quyết dẹp hào cường Giang Đông.",
+    "stages": [
+      {
+        "id": "ch4_s1",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Tiền Quân Ngô Quận",
+        "bossName": "Tôn Quyền",
+        "description": "Tiền quân của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.19, lực chiến đề xuất 25.800",
+        "recommendedPower": 25800,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 19,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.37
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 19,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.37
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 19,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.37
+          }
+        ],
+        "reward": {
+          "silver": 1450,
+          "merit": 107,
+          "prestige": 8,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_blue"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch4_s2",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Tả Quân Ngô Quận",
+        "bossName": "Cam Ninh",
+        "description": "Tả quân của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.20, lực chiến đề xuất 27.100",
+        "recommendedPower": 27100,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 20,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.4
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_ce",
+            "name": "Tôn Sách",
+            "level": 20,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.4
+          },
+          {
+            "slot": 4,
+            "generalId": "da_qiao",
+            "name": "Đại Kiều",
+            "level": 20,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.4
+          }
+        ],
+        "reward": {
+          "silver": 1520,
+          "merit": 112,
+          "prestige": 9,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_blue"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch4_s3",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Hữu Quân Ngô Quận",
+        "bossName": "Tôn Quyền",
+        "description": "Hữu quân của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.20, lực chiến đề xuất 28.400",
+        "recommendedPower": 28400,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 20,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.4
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 20,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.4
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 20,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.4
+          }
+        ],
+        "reward": {
+          "silver": 1520,
+          "merit": 112,
+          "prestige": 9,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_blue"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch4_s4",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Trung Quân Ngô Quận",
+        "bossName": "Cam Ninh",
+        "description": "Trung quân của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.21, lực chiến đề xuất 29.700",
+        "recommendedPower": 29700,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 21,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.43
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_ce",
+            "name": "Tôn Sách",
+            "level": 21,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.43
+          },
+          {
+            "slot": 4,
+            "generalId": "da_qiao",
+            "name": "Đại Kiều",
+            "level": 21,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.43
+          }
+        ],
+        "reward": {
+          "silver": 1590,
+          "merit": 117,
+          "prestige": 9,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_green"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch4_s5",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Hậu Quân Ngô Quận",
+        "bossName": "Tôn Quyền",
+        "description": "Hậu quân của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.21, lực chiến đề xuất 31.100",
+        "recommendedPower": 31100,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 21,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.43
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 21,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.43
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 21,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.43
+          },
+          {
+            "slot": 7,
+            "generalId": "lu_xun",
+            "name": "Lục Tốn",
+            "level": 21,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.43
+          }
+        ],
+        "reward": {
+          "silver": 1710,
+          "merit": 142,
+          "prestige": 12,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_horse_green"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch4_s6",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Tinh Anh I — Sơn Việt Dũng Sĩ",
+        "bossName": "Cam Ninh",
+        "description": "Tinh Anh I của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.22, lực chiến đề xuất 32.500",
+        "recommendedPower": 32500,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 22,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_ce",
+            "name": "Tôn Sách",
+            "level": 22,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 4,
+            "generalId": "da_qiao",
+            "name": "Đại Kiều",
+            "level": 22,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 7,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 22,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.51
+          }
+        ],
+        "reward": {
+          "silver": 1660,
+          "merit": 122,
+          "prestige": 10,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch4_s7",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Tinh Anh II — Ngô Quận Tử Sĩ",
+        "bossName": "Tôn Quyền",
+        "description": "Tinh Anh II của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.22, lực chiến đề xuất 33.900",
+        "recommendedPower": 33900,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 22,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 22,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 22,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.51
+          },
+          {
+            "slot": 7,
+            "generalId": "lu_xun",
+            "name": "Lục Tốn",
+            "level": 22,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.51
+          }
+        ],
+        "reward": {
+          "silver": 1660,
+          "merit": 122,
+          "prestige": 10,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_green"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch4_s8",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Tinh Anh III — Hào Cường Giang Đông",
+        "bossName": "Cam Ninh",
+        "description": "Tinh Anh III của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.23, lực chiến đề xuất 35.300",
+        "recommendedPower": 35300,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 23,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_ce",
+            "name": "Tôn Sách",
+            "level": 23,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 4,
+            "generalId": "da_qiao",
+            "name": "Đại Kiều",
+            "level": 23,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 7,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 23,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.54
+          }
+        ],
+        "reward": {
+          "silver": 1730,
+          "merit": 127,
+          "prestige": 10,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_green"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch4_s9",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Phó Tướng — Nghiêm Dư",
+        "bossName": "Tôn Quyền",
+        "description": "Phó tướng của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.23, lực chiến đề xuất 36.800",
+        "recommendedPower": 36800,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 23,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 23,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 4,
+            "generalId": "taishi_ci",
+            "name": "Thái Sử Từ",
+            "level": 23,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.54
+          },
+          {
+            "slot": 7,
+            "generalId": "lu_xun",
+            "name": "Lục Tốn",
+            "level": 23,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.54
+          }
+        ],
+        "reward": {
+          "silver": 1730,
+          "merit": 127,
+          "prestige": 10,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_green"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch4_s10",
+        "chapterId": "ch4_yan_baihu",
+        "name": "Boss — Nghiêm Bạch Hổ, Đông Ngô Đức Vương",
+        "bossName": "Nghiêm Bạch Hổ",
+        "description": "Boss Thủ Lĩnh của Thế Lực Nghiêm Bạch Hổ — Giang Đông Hào Kiệt. Địch Lv.24, lực chiến đề xuất 38.200",
+        "recommendedPower": 38200,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 24,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.67
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_ce",
+            "name": "Tôn Sách",
+            "level": 24,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.67
+          },
+          {
+            "slot": 2,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 24,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.67
+          },
+          {
+            "slot": 4,
+            "generalId": "da_qiao",
+            "name": "Đại Kiều",
+            "level": 24,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.67
+          },
+          {
+            "slot": 7,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 24,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.67
+          }
+        ],
+        "reward": {
+          "silver": 2100,
+          "merit": 192,
+          "prestige": 19,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_book_green",
+            "equip_armor_green",
+            "equip_horse_blue"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "da_qiao",
+          "captureChance": 0.17
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch5_zhang_lu",
+    "name": "Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ",
+    "era": "Trương Lỗ cứ Hán Trung (197–200)",
+    "description": "Trương Lỗ lấy Ngũ Đấu Mễ Đạo trị Hán Trung, ải Dương Bình hiểm trở. Hoàng Nguyệt Anh ẩn cư vùng này, tài trí hơn người.",
+    "stages": [
+      {
+        "id": "ch5_s1",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Tiền Quân Hán Trung",
+        "bossName": "Lưu Bị",
+        "description": "Tiền quân của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.25, lực chiến đề xuất 39.700",
+        "recommendedPower": 39700,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 25,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.55
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 25,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.55
+          },
+          {
+            "slot": 4,
+            "generalId": "jiang_wei",
+            "name": "Khương Duy",
+            "level": 25,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.55
+          }
+        ],
+        "reward": {
+          "silver": 1870,
+          "merit": 137,
+          "prestige": 11,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_green"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch5_s2",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Tả Quân Hán Trung",
+        "bossName": "Quan Vũ",
+        "description": "Tả quân của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.25, lực chiến đề xuất 41.200",
+        "recommendedPower": 41200,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 25,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.55
+          },
+          {
+            "slot": 1,
+            "generalId": "ma_chao",
+            "name": "Mã Siêu",
+            "level": 25,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.55
+          },
+          {
+            "slot": 4,
+            "generalId": "yue_ying",
+            "name": "Nguyệt Anh",
+            "level": 25,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.55
+          }
+        ],
+        "reward": {
+          "silver": 1870,
+          "merit": 137,
+          "prestige": 11,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_green"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch5_s3",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Hữu Quân Hán Trung",
+        "bossName": "Triệu Vân",
+        "description": "Hữu quân của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.26, lực chiến đề xuất 42.800",
+        "recommendedPower": 42800,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 26,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.58
+          },
+          {
+            "slot": 1,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 26,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.58
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 26,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.58
+          }
+        ],
+        "reward": {
+          "silver": 1940,
+          "merit": 142,
+          "prestige": 12,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_green"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch5_s4",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Trung Quân Hán Trung",
+        "bossName": "Trương Phi",
+        "description": "Trung quân của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.26, lực chiến đề xuất 44.300",
+        "recommendedPower": 44300,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 26,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.58
+          },
+          {
+            "slot": 1,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 26,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.58
+          },
+          {
+            "slot": 4,
+            "generalId": "zhuge_liang",
+            "name": "Gia Cát Lượng",
+            "level": 26,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.58
+          }
+        ],
+        "reward": {
+          "silver": 1940,
+          "merit": 142,
+          "prestige": 12,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_green"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch5_s5",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Hậu Quân Hán Trung",
+        "bossName": "Mã Siêu",
+        "description": "Hậu quân của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.27, lực chiến đề xuất 45.900",
+        "recommendedPower": 45900,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "ma_chao",
+            "name": "Mã Siêu",
+            "level": 27,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.61
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 27,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.61
+          },
+          {
+            "slot": 4,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 27,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.61
+          },
+          {
+            "slot": 7,
+            "generalId": "yue_ying",
+            "name": "Nguyệt Anh",
+            "level": 27,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.61
+          }
+        ],
+        "reward": {
+          "silver": 2130,
+          "merit": 172,
+          "prestige": 15,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch5_s6",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Tinh Anh I — Ngũ Đấu Mễ Đạo Binh",
+        "bossName": "Lưu Bị",
+        "description": "Tinh Anh I của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.27, lực chiến đề xuất 47.500",
+        "recommendedPower": 47500,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 27,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.66
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 27,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.66
+          },
+          {
+            "slot": 4,
+            "generalId": "jiang_wei",
+            "name": "Khương Duy",
+            "level": 27,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.66
+          },
+          {
+            "slot": 7,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 27,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.66
+          }
+        ],
+        "reward": {
+          "silver": 2010,
+          "merit": 147,
+          "prestige": 12,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_yellow"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch5_s7",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Tinh Anh II — Quỷ Tốt Đạo Binh",
+        "bossName": "Quan Vũ",
+        "description": "Tinh Anh II của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.28, lực chiến đề xuất 49.100",
+        "recommendedPower": 49100,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 28,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 1,
+            "generalId": "ma_chao",
+            "name": "Mã Siêu",
+            "level": 28,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 4,
+            "generalId": "yue_ying",
+            "name": "Nguyệt Anh",
+            "level": 28,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 7,
+            "generalId": "zhuge_liang",
+            "name": "Gia Cát Lượng",
+            "level": 28,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.69
+          }
+        ],
+        "reward": {
+          "silver": 2080,
+          "merit": 152,
+          "prestige": 13,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_yellow"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch5_s8",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Tinh Anh III — Dương Bình Thủ Quân",
+        "bossName": "Triệu Vân",
+        "description": "Tinh Anh III của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.28, lực chiến đề xuất 50.700",
+        "recommendedPower": 50700,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 28,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 1,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 28,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 28,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.69
+          },
+          {
+            "slot": 7,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 28,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.69
+          }
+        ],
+        "reward": {
+          "silver": 2080,
+          "merit": 152,
+          "prestige": 13,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_yellow"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch5_s9",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Phó Tướng — Trương Vệ",
+        "bossName": "Trương Phi",
+        "description": "Phó tướng của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.29, lực chiến đề xuất 52.400",
+        "recommendedPower": 52400,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 29,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.72
+          },
+          {
+            "slot": 1,
+            "generalId": "guan_yu",
+            "name": "Quan Vũ",
+            "level": 29,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.72
+          },
+          {
+            "slot": 4,
+            "generalId": "zhuge_liang",
+            "name": "Gia Cát Lượng",
+            "level": 29,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.72
+          },
+          {
+            "slot": 7,
+            "generalId": "jiang_wei",
+            "name": "Khương Duy",
+            "level": 29,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.72
+          }
+        ],
+        "reward": {
+          "silver": 2150,
+          "merit": 157,
+          "prestige": 13,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_yellow"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch5_s10",
+        "chapterId": "ch5_zhang_lu",
+        "name": "Boss — Trương Lỗ, Hán Trung Thái Thú",
+        "bossName": "Trương Lỗ",
+        "description": "Boss Thủ Lĩnh của Thế Lực Trương Lỗ — Hán Trung Sơ Kỳ. Địch Lv.29, lực chiến đề xuất 54.100",
+        "recommendedPower": 54100,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "ma_chao",
+            "name": "Mã Siêu",
+            "level": 29,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.82
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 29,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.82
+          },
+          {
+            "slot": 2,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 29,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.82
+          },
+          {
+            "slot": 4,
+            "generalId": "zhang_jiao",
+            "name": "Trương Giác",
+            "level": 29,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.82
+          },
+          {
+            "slot": 7,
+            "generalId": "yue_ying",
+            "name": "Nguyệt Anh",
+            "level": 29,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.82
+          }
+        ],
+        "reward": {
+          "silver": 2450,
+          "merit": 217,
+          "prestige": 21,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_armor_yellow",
+            "equip_horse_yellow",
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "yue_ying",
+          "captureChance": 0.17
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch6_yuan_shu",
+    "name": "Thế Lực Viên Thuật — Hoài Nam Xưng Đế",
+    "era": "Viên Thuật xưng đế (197–199)",
+    "description": "Viên Thuật được ngọc tỷ, xưng đế ở Thọ Xuân, xa xỉ vô độ. Các lộ chư hầu cùng kéo quân đánh Hoài Nam.",
+    "stages": [
+      {
+        "id": "ch6_s1",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Tiền Quân Hoài Nam",
+        "bossName": "Hứa Chử",
+        "description": "Tiền quân của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.30, lực chiến đề xuất 55.800",
+        "recommendedPower": 55800,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 30,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.7
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 30,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.7
+          },
+          {
+            "slot": 4,
+            "generalId": "cao_cao",
+            "name": "Tào Tháo",
+            "level": 30,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.7
+          }
+        ],
+        "reward": {
+          "silver": 2220,
+          "merit": 162,
+          "prestige": 14,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_green"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch6_s2",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Tả Quân Hoài Nam",
+        "bossName": "Viên Thiệu",
+        "description": "Tả quân của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.31, lực chiến đề xuất 57.500",
+        "recommendedPower": 57500,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 31,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.73
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 31,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.73
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 31,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.73
+          }
+        ],
+        "reward": {
+          "silver": 2290,
+          "merit": 167,
+          "prestige": 14,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_green"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch6_s3",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Hữu Quân Hoài Nam",
+        "bossName": "Hứa Chử",
+        "description": "Hữu quân của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.31, lực chiến đề xuất 59.300",
+        "recommendedPower": 59300,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 31,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.73
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 31,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.73
+          },
+          {
+            "slot": 4,
+            "generalId": "cao_cao",
+            "name": "Tào Tháo",
+            "level": 31,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.73
+          }
+        ],
+        "reward": {
+          "silver": 2290,
+          "merit": 167,
+          "prestige": 14,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_green"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch6_s4",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Trung Quân Hoài Nam",
+        "bossName": "Viên Thiệu",
+        "description": "Trung quân của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.32, lực chiến đề xuất 61.000",
+        "recommendedPower": 61000,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 32,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.76
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 32,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.76
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 32,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.76
+          }
+        ],
+        "reward": {
+          "silver": 2360,
+          "merit": 172,
+          "prestige": 15,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch6_s5",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Hậu Quân Hoài Nam",
+        "bossName": "Hứa Chử",
+        "description": "Hậu quân của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.32, lực chiến đề xuất 62.800",
+        "recommendedPower": 62800,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 32,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.76
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 32,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.76
+          },
+          {
+            "slot": 4,
+            "generalId": "cao_cao",
+            "name": "Tào Tháo",
+            "level": 32,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.76
+          },
+          {
+            "slot": 7,
+            "generalId": "sima_yi",
+            "name": "Tư Mã Ý",
+            "level": 32,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.76
+          }
+        ],
+        "reward": {
+          "silver": 2480,
+          "merit": 197,
+          "prestige": 18,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_shield_green"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch6_s6",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Tinh Anh I — Thọ Xuân Cấm Quân",
+        "bossName": "Viên Thiệu",
+        "description": "Tinh Anh I của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.33, lực chiến đề xuất 64.600",
+        "recommendedPower": 64600,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 33,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 33,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 33,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 7,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 33,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.84
+          }
+        ],
+        "reward": {
+          "silver": 2430,
+          "merit": 177,
+          "prestige": 15,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_talisman_yellow"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch6_s7",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Tinh Anh II — Hoài Nam Thiết Kỵ",
+        "bossName": "Hứa Chử",
+        "description": "Tinh Anh II của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.33, lực chiến đề xuất 66.400",
+        "recommendedPower": 66400,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 33,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 33,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 4,
+            "generalId": "cao_cao",
+            "name": "Tào Tháo",
+            "level": 33,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.84
+          },
+          {
+            "slot": 7,
+            "generalId": "sima_yi",
+            "name": "Tư Mã Ý",
+            "level": 33,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.84
+          }
+        ],
+        "reward": {
+          "silver": 2430,
+          "merit": 177,
+          "prestige": 15,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_yellow"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch6_s8",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Tinh Anh III — Ngọc Tỷ Thủ Vệ",
+        "bossName": "Viên Thiệu",
+        "description": "Tinh Anh III của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.34, lực chiến đề xuất 68.300",
+        "recommendedPower": 68300,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 34,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 34,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 34,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 7,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 34,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.87
+          }
+        ],
+        "reward": {
+          "silver": 2500,
+          "merit": 182,
+          "prestige": 16,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_yellow"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch6_s9",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Phó Tướng — Kỷ Linh",
+        "bossName": "Hứa Chử",
+        "description": "Phó tướng của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.34, lực chiến đề xuất 70.200",
+        "recommendedPower": 70200,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 34,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 1,
+            "generalId": "dian_wei",
+            "name": "Điển Vi",
+            "level": 34,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 4,
+            "generalId": "cao_cao",
+            "name": "Tào Tháo",
+            "level": 34,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.87
+          },
+          {
+            "slot": 7,
+            "generalId": "sima_yi",
+            "name": "Tư Mã Ý",
+            "level": 34,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.87
+          }
+        ],
+        "reward": {
+          "silver": 2500,
+          "merit": 182,
+          "prestige": 16,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_yellow"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch6_s10",
+        "chapterId": "ch6_yuan_shu",
+        "name": "Boss — Viên Thuật, Hoài Nam Hoàng Đế",
+        "bossName": "Viên Thuật",
+        "description": "Boss Thủ Lĩnh của Thế Lực Viên Thuật — Hoài Nam Xưng Đế. Địch Lv.35, lực chiến đề xuất 72.100",
+        "recommendedPower": 72100,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "yuan_shao",
+            "name": "Viên Thiệu",
+            "level": 35,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.0
+          },
+          {
+            "slot": 1,
+            "generalId": "zhang_liao",
+            "name": "Trương Liêu",
+            "level": 35,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 2.0
+          },
+          {
+            "slot": 2,
+            "generalId": "xu_chu",
+            "name": "Hứa Chử",
+            "level": 35,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.0
+          },
+          {
+            "slot": 4,
+            "generalId": "zhen_ji",
+            "name": "Chân Cơ",
+            "level": 35,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 2.0
+          },
+          {
+            "slot": 7,
+            "generalId": "xiahou_yuan",
+            "name": "Hạ Hầu Uyên",
+            "level": 35,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 2.0
+          }
+        ],
+        "reward": {
+          "silver": 2870,
+          "merit": 247,
+          "prestige": 24,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_horse_yellow",
+            "equip_weapon_yellow",
+            "equip_shield_green"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "zhen_ji",
+          "captureChance": 0.18
+        }
+      }
+    ]
+  },
+  {
+    "id": "ch7_liu_biao",
+    "name": "Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt",
+    "era": "Lưu Biểu trấn Kinh Châu (200–201)",
+    "description": "Lưu Biểu trấn Kinh Châu, Thái Mạo nắm binh quyền, Giả Hủ bày mưu. Đây là cửa ngõ vào Kinh Châu, thử thách cuối của giai đoạn đầu game.",
+    "stages": [
+      {
+        "id": "ch7_s1",
+        "chapterId": "ch7_liu_biao",
+        "name": "Tiền Quân Kinh Châu",
+        "bossName": "Lữ Mông",
+        "description": "Tiền quân của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.36, lực chiến đề xuất 74.000",
+        "recommendedPower": 74000,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 36,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.88
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 36,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.88
+          },
+          {
+            "slot": 4,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 36,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.88
+          }
+        ],
+        "reward": {
+          "silver": 2640,
+          "merit": 192,
+          "prestige": 17,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_green"
+          ],
+          "dropChance": 0.27
+        }
+      },
+      {
+        "id": "ch7_s2",
+        "chapterId": "ch7_liu_biao",
+        "name": "Tả Quân Kinh Châu",
+        "bossName": "Trương Phi",
+        "description": "Tả quân của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.36, lực chiến đề xuất 75.900",
+        "recommendedPower": 75900,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 36,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.88
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 36,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.88
+          },
+          {
+            "slot": 4,
+            "generalId": "zhou_yu",
+            "name": "Chu Du",
+            "level": 36,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.88
+          }
+        ],
+        "reward": {
+          "silver": 2640,
+          "merit": 192,
+          "prestige": 17,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_green"
+          ],
+          "dropChance": 0.29
+        }
+      },
+      {
+        "id": "ch7_s3",
+        "chapterId": "ch7_liu_biao",
+        "name": "Hữu Quân Kinh Châu",
+        "bossName": "Lưu Bị",
+        "description": "Hữu quân của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.37, lực chiến đề xuất 77.900",
+        "recommendedPower": 77900,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 37,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.91
+          },
+          {
+            "slot": 1,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 37,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.91
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 37,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 1.91
+          }
+        ],
+        "reward": {
+          "silver": 2710,
+          "merit": 197,
+          "prestige": 17,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_weapon_green"
+          ],
+          "dropChance": 0.31
+        }
+      },
+      {
+        "id": "ch7_s4",
+        "chapterId": "ch7_liu_biao",
+        "name": "Trung Quân Kinh Châu",
+        "bossName": "Lữ Mông",
+        "description": "Trung quân của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.37, lực chiến đề xuất 79.800",
+        "recommendedPower": 79800,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 37,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.91
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 37,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.91
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 37,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.91
+          }
+        ],
+        "reward": {
+          "silver": 2710,
+          "merit": 197,
+          "prestige": 17,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_shield_green"
+          ],
+          "dropChance": 0.33
+        }
+      },
+      {
+        "id": "ch7_s5",
+        "chapterId": "ch7_liu_biao",
+        "name": "Hậu Quân Kinh Châu",
+        "bossName": "Trương Phi",
+        "description": "Hậu quân của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.38, lực chiến đề xuất 81.800",
+        "recommendedPower": 81800,
+        "formationId": "long_snake",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 38,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 1.94
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 38,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.94
+          },
+          {
+            "slot": 4,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 38,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.94
+          },
+          {
+            "slot": 7,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 38,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.94
+          }
+        ],
+        "reward": {
+          "silver": 2900,
+          "merit": 227,
+          "prestige": 21,
+          "gold": 5,
+          "dropEquipmentIds": [
+            "equip_talisman_green"
+          ],
+          "dropChance": 0.35
+        }
+      },
+      {
+        "id": "ch7_s6",
+        "chapterId": "ch7_liu_biao",
+        "name": "Tinh Anh I — Kinh Châu Thủy Quân",
+        "bossName": "Lưu Bị",
+        "description": "Tinh Anh I của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.38, lực chiến đề xuất 83.900",
+        "recommendedPower": 83900,
+        "formationId": "fish_scale",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 38,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 1.99
+          },
+          {
+            "slot": 1,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 38,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 1.99
+          },
+          {
+            "slot": 4,
+            "generalId": "zhou_yu",
+            "name": "Chu Du",
+            "level": 38,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 1.99
+          },
+          {
+            "slot": 7,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 38,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 1.99
+          }
+        ],
+        "reward": {
+          "silver": 2780,
+          "merit": 202,
+          "prestige": 18,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_cloak_yellow"
+          ],
+          "dropChance": 0.37
+        }
+      },
+      {
+        "id": "ch7_s7",
+        "chapterId": "ch7_liu_biao",
+        "name": "Tinh Anh II — Tương Dương Thủ Quân",
+        "bossName": "Lữ Mông",
+        "description": "Tinh Anh II của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.39, lực chiến đề xuất 85.900",
+        "recommendedPower": 85900,
+        "formationId": "arrow_head",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 39,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 1,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 39,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 4,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 39,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 7,
+            "generalId": "zhou_yu",
+            "name": "Chu Du",
+            "level": 39,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 2.02
+          }
+        ],
+        "reward": {
+          "silver": 2850,
+          "merit": 207,
+          "prestige": 18,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_book_yellow"
+          ],
+          "dropChance": 0.39
+        }
+      },
+      {
+        "id": "ch7_s8",
+        "chapterId": "ch7_liu_biao",
+        "name": "Tinh Anh III — Thái Thị Tử Sĩ",
+        "bossName": "Trương Phi",
+        "description": "Tinh Anh III của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.39, lực chiến đề xuất 88.000",
+        "recommendedPower": 88000,
+        "formationId": "crane_wing",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "zhang_fei",
+            "name": "Trương Phi",
+            "level": 39,
+            "troopType": "spear",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 1,
+            "generalId": "zhao_yun",
+            "name": "Triệu Vân",
+            "level": 39,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 39,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 2.02
+          },
+          {
+            "slot": 7,
+            "generalId": "huang_zhong",
+            "name": "Hoàng Trung",
+            "level": 39,
+            "troopType": "archer",
+            "awakened": false,
+            "statScale": 2.02
+          }
+        ],
+        "reward": {
+          "silver": 2850,
+          "merit": 207,
+          "prestige": 18,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_armor_yellow"
+          ],
+          "dropChance": 0.41
+        }
+      },
+      {
+        "id": "ch7_s9",
+        "chapterId": "ch7_liu_biao",
+        "name": "Phó Tướng — Thái Mạo",
+        "bossName": "Lưu Bị",
+        "description": "Phó tướng của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.40, lực chiến đề xuất 90.000",
+        "recommendedPower": 90000,
+        "formationId": "square_circle",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 40,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.05
+          },
+          {
+            "slot": 1,
+            "generalId": "gan_ning",
+            "name": "Cam Ninh",
+            "level": 40,
+            "troopType": "cavalry",
+            "awakened": false,
+            "statScale": 2.05
+          },
+          {
+            "slot": 4,
+            "generalId": "xiao_qiao",
+            "name": "Tiểu Kiều",
+            "level": 40,
+            "troopType": "dancer",
+            "awakened": false,
+            "statScale": 2.05
+          },
+          {
+            "slot": 7,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 40,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 2.05
+          }
+        ],
+        "reward": {
+          "silver": 2920,
+          "merit": 212,
+          "prestige": 19,
+          "gold": 0,
+          "dropEquipmentIds": [
+            "equip_horse_yellow"
+          ],
+          "dropChance": 0.43
+        }
+      },
+      {
+        "id": "ch7_s10",
+        "chapterId": "ch7_liu_biao",
+        "name": "Boss — Lưu Biểu / Thái Mạo, Kinh Châu Chi Chủ",
+        "bossName": "Lưu Biểu / Thái Mạo",
+        "description": "Boss Thủ Lĩnh của Thế Lực Lưu Biểu — Kinh Châu Hào Kiệt. Địch Lv.40, lực chiến đề xuất 92.200",
+        "recommendedPower": 92200,
+        "formationId": "chaos_sword",
+        "enemies": [
+          {
+            "slot": 0,
+            "generalId": "liu_bei",
+            "name": "Lưu Bị",
+            "level": 40,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.15
+          },
+          {
+            "slot": 1,
+            "generalId": "lu_meng",
+            "name": "Lữ Mông",
+            "level": 40,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.15
+          },
+          {
+            "slot": 2,
+            "generalId": "sun_quan",
+            "name": "Tôn Quyền",
+            "level": 40,
+            "troopType": "infantry",
+            "awakened": false,
+            "statScale": 2.15
+          },
+          {
+            "slot": 4,
+            "generalId": "jia_xu",
+            "name": "Giả Hủ",
+            "level": 40,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 2.15
+          },
+          {
+            "slot": 7,
+            "generalId": "zhou_yu",
+            "name": "Chu Du",
+            "level": 40,
+            "troopType": "strategist",
+            "awakened": false,
+            "statScale": 2.15
+          }
+        ],
+        "reward": {
+          "silver": 3220,
+          "merit": 272,
+          "prestige": 27,
+          "gold": 10,
+          "dropEquipmentIds": [
+            "equip_weapon_yellow",
+            "equip_shield_yellow",
+            "equip_talisman_yellow"
+          ],
+          "dropChance": 0.55,
+          "capturableGeneralId": "jia_xu",
+          "captureChance": 0.19
+        }
+      }
+    ]
+  }
+];
 
 export const CAMPAIGNS: CampaignDef[] = [
-  // ======================== CHƯƠNG 1: KHỞI NGHĨA HOÀNG CÂN ========================
-  {
-    id: 'ch1_yellow_turban',
-    name: 'Chương 1: Khởi Nghĩa Hoàng Cân',
-    era: 'Năm 184 SCN',
-    description: 'Thiên hạ đại loạn, quân Khăn Vàng nổi dậy khắp Trung Nguyên. Hãy lập công đầu bình định phản loạn!',
-    stages: [
-      {
-        id: 'ch1_s1',
-        chapterId: 'ch1_yellow_turban',
-        name: '1-1. Tiên Phong Khăn Vàng',
-        bossName: 'Đặng Mậu',
-        description: 'Toán quân tiên phong Khăn Vàng quấy nhiễu vùng ven thành.',
-        recommendedPower: 2200,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'pei_yuanshao', name: 'Đặng Mậu', level: 2, troopType: 'infantry', statScale: 0.65 },
-          { slot: 1, generalId: 'pei_yuanshao', name: 'Hoàng Cân Bộ Tốt', level: 1, troopType: 'infantry', statScale: 0.55 },
-          { slot: 7, generalId: 'gan_ning', name: 'Hoàng Cân Cung Thủ', level: 1, troopType: 'archer', statScale: 0.52 },
-        ],
-        reward: {
-          silver: 800,
-          merit: 450,
-          prestige: 120,
-          dropEquipmentIds: ['iron_blade', 'leather_armor'],
-          dropChance: 0.8,
-        },
-      },
-      {
-        id: 'ch1_s2',
-        chapterId: 'ch1_yellow_turban',
-        name: '1-2. Trình Viễn Chí',
-        bossName: 'Trình Viễn Chí',
-        description: 'Phó tướng Khăn Vàng dẫn 5 vạn nghĩa quân áp sát U Châu.',
-        recommendedPower: 3200,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'pei_yuanshao', name: 'Hoàng Cân Thương Binh', level: 3, troopType: 'spear', statScale: 0.7 },
-          { slot: 3, generalId: 'pei_yuanshao', name: 'Trình Viễn Chí', level: 4, troopType: 'infantry', statScale: 0.72 },
-          { slot: 6, generalId: 'pei_yuanshao', name: 'Hoàng Cân Bộ Binh', level: 3, troopType: 'infantry', statScale: 0.68 },
-          { slot: 1, generalId: 'xiao_qiao', name: 'Trống Hoàng Cân', level: 3, troopType: 'drummer', statScale: 0.65 },
-        ],
-        reward: {
-          silver: 1200,
-          merit: 650,
-          prestige: 180,
-          dropEquipmentIds: ['cloth_cloak', 'bronze_tally'],
-          dropChance: 0.75,
-          capturableGeneralId: 'pei_yuanshao',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch1_s3',
-        chapterId: 'ch1_yellow_turban',
-        name: '1-3. Trương Bảo Lôi Công',
-        bossName: 'Trương Bảo',
-        description: 'Địa Công Tướng Quân Trương Bảo dùng yêu thuật hỗ trợ quân sĩ.',
-        recommendedPower: 4600,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'pei_yuanshao', name: 'Hoàng Cân Hộ Pháp', level: 6, troopType: 'infantry', statScale: 0.78 },
-          { slot: 1, generalId: 'gan_ning', name: 'Hoàng Cân Kỵ', level: 5, troopType: 'cavalry', statScale: 0.72 },
-          { slot: 7, generalId: 'xiao_qiao', name: 'Đạo Sĩ Cổ Vũ', level: 5, troopType: 'drummer', statScale: 0.72 },
-          { slot: 2, generalId: 'zhang_jiao', name: 'Trương Bảo', level: 7, troopType: 'strategist', statScale: 0.78 },
-          { slot: 8, generalId: 'hua_tuo', name: 'Đạo Sĩ Chữa Trị', level: 5, troopType: 'healer', statScale: 0.7 },
-        ],
-        reward: {
-          silver: 1800,
-          merit: 950,
-          prestige: 260,
-          dropEquipmentIds: ['qinggang_sword', 'wood_shield'],
-          dropChance: 0.7,
-        },
-      },
-      {
-        id: 'ch1_s4',
-        chapterId: 'ch1_yellow_turban',
-        name: '1-4. Trương Giác — Quảng Tông',
-        bossName: 'Trương Giác',
-        description: 'Quyết chiến Thiên Công Tướng Quân Trương Giác tại thành Quảng Tông.',
-        recommendedPower: 6500,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Trương Lương', level: 9, troopType: 'spear', statScale: 0.85 },
-          { slot: 6, generalId: 'pei_yuanshao', name: 'Quản Hợi', level: 9, troopType: 'infantry', statScale: 0.85 },
-          { slot: 1, generalId: 'cao_cao', name: 'Thái Bình Trống Quân', level: 8, troopType: 'drummer', statScale: 0.78 },
-          { slot: 4, generalId: 'zhang_jiao', name: 'Trương Giác', level: 10, troopType: 'strategist', statScale: 0.88 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Thái Bình Y Sư', level: 8, troopType: 'healer', statScale: 0.8 },
-        ],
-        reward: {
-          silver: 2800,
-          merit: 1500,
-          prestige: 420,
-          gold: 50,
-          dropEquipmentIds: ['war_horse', 'sunzi_scroll'],
-          dropChance: 0.85,
-          capturableGeneralId: 'zhang_jiao',
-          captureChance: 0.85,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 2: THẢO PHẠT ĐỔNG TRÁC / HỔ LAO QUAN ========================
-  {
-    id: 'ch2_dong_zhuo',
-    name: 'Chương 2: Thảo Phạt Đổng Trác — Hổ Lao Quan',
-    era: 'Năm 190 SCN',
-    description: 'Mười tám lộ chư hầu hội minh tiến đánh Lạc Dương, phá Tỷ Thủy Quan và quyết chiến Lữ Bố tại Hổ Lao Quan!',
-    stages: [
-      {
-        id: 'ch2_s1',
-        chapterId: 'ch2_dong_zhuo',
-        name: '2-1. Hoa Hùng — Tỷ Thủy Quan',
-        bossName: 'Hoa Hùng',
-        description: 'Kiêu tướng Tây Lương Hoa Hùng trấn giữ Tỷ Thủy Quan.',
-        recommendedPower: 8500,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'guan_yu', name: 'Hoa Hùng', level: 13, troopType: 'cavalry', statScale: 0.9 },
-          { slot: 1, generalId: 'pei_yuanshao', name: 'Tây Lương Bộ Binh', level: 12, troopType: 'infantry', statScale: 0.86 },
-          { slot: 4, generalId: 'xiao_qiao', name: 'Tây Lương Trống Quân', level: 12, troopType: 'drummer', statScale: 0.85 },
-          { slot: 7, generalId: 'gan_ning', name: 'Tây Lương Cung Kỵ', level: 12, troopType: 'archer', statScale: 0.85 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Quân Y Tây Lương', level: 12, troopType: 'healer', statScale: 0.85 },
-        ],
-        reward: {
-          silver: 3600,
-          merit: 2000,
-          prestige: 520,
-          dropEquipmentIds: ['qinggang_sword', 'war_horse'],
-          dropChance: 0.68,
-        },
-      },
-      {
-        id: 'ch2_s2',
-        chapterId: 'ch2_dong_zhuo',
-        name: '2-2. Lý Nho Độc Kế',
-        bossName: 'Lý Nho',
-        description: 'Quân sư thâm độc của Đổng Trác bày trận hỏa công và vũ nữ giảm sĩ khí.',
-        recommendedPower: 11000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Lý Thôi', level: 15, troopType: 'infantry', statScale: 0.92 },
-          { slot: 1, generalId: 'diao_chan', name: 'Lạc Dương Vũ Cơ', level: 15, troopType: 'dancer', statScale: 0.88 },
-          { slot: 4, generalId: 'jia_xu', name: 'Lý Nho', level: 16, troopType: 'strategist', statScale: 0.94 },
-          { slot: 7, generalId: 'cao_cao', name: 'Tây Lương Trống', level: 15, troopType: 'drummer', statScale: 0.88 },
-          { slot: 8, generalId: 'gan_ning', name: 'Quách Dĩ', level: 15, troopType: 'archer', statScale: 0.9 },
-        ],
-        reward: {
-          silver: 4400,
-          merit: 2400,
-          prestige: 620,
-          dropEquipmentIds: ['sunzi_scroll', 'wood_shield'],
-          dropChance: 0.68,
-          capturableGeneralId: 'diao_chan',
-          captureChance: 0.7,
-        },
-      },
-      {
-        id: 'ch2_s3',
-        chapterId: 'ch2_dong_zhuo',
-        name: '2-3. Phá Vây Lạc Dương',
-        bossName: 'Đổng Trác',
-        description: 'Công phá thái sư phủ, đập tan phòng tuyến Tây Lương của gian thần Đổng Trác.',
-        recommendedPower: 14000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'zhang_fei', name: 'Ngưu Phụ', level: 17, troopType: 'spear', statScale: 0.95 },
-          { slot: 3, generalId: 'xu_chu', name: 'Đổng Trác', level: 18, troopType: 'infantry', statScale: 0.98 },
-          { slot: 6, generalId: 'zhang_liao', name: 'Từ Vinh', level: 17, troopType: 'cavalry', statScale: 0.95 },
-          { slot: 1, generalId: 'hua_tuo', name: 'Thái Y Viện', level: 17, troopType: 'healer', statScale: 0.92 },
-          { slot: 7, generalId: 'lu_zhi', name: 'Lư Thực Giám Quân', level: 17, troopType: 'strategist', statScale: 0.94 },
-        ],
-        reward: {
-          silver: 5600,
-          merit: 3000,
-          prestige: 780,
-          gold: 60,
-          dropEquipmentIds: ['bright_silver_armor', 'dilu_horse'],
-          dropChance: 0.72,
-          capturableGeneralId: 'lu_zhi',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch2_s4',
-        chapterId: 'ch2_dong_zhuo',
-        name: '2-4. Lữ Bố — Hổ Lao Quan',
-        bossName: 'Lữ Bố',
-        description: 'Chiến Thần Lữ Bố cưỡi Xích Thố cầm Phương Thiên Họa Kích cản bước chư hầu trước Hổ Lao Quan!',
-        recommendedPower: 17500,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'zhang_liao', name: 'Trương Liêu', level: 19, troopType: 'cavalry', statScale: 0.98 },
-          { slot: 6, generalId: 'xiahou_dun', name: 'Cao Thuận', level: 19, troopType: 'infantry', statScale: 0.98 },
-          { slot: 4, generalId: 'lu_bu', name: 'Lữ Bố', level: 20, troopType: 'cavalry', awakened: true, statScale: 1.04 },
-          { slot: 2, generalId: 'diao_chan', name: 'Điêu Thuyền', level: 19, troopType: 'dancer', statScale: 0.94 },
-          { slot: 8, generalId: 'cao_cao', name: 'Tịnh Châu Trống', level: 18, troopType: 'drummer', statScale: 0.92 },
-        ],
-        reward: {
-          silver: 7200,
-          merit: 3800,
-          prestige: 1000,
-          gold: 100,
-          dropEquipmentIds: ['taiping_book', 'jade_tally'],
-          dropChance: 0.8,
-          capturableGeneralId: 'lu_bu',
-          captureChance: 0.75,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 3: BẮC CƯƠNG CÔNG TÔN TOẢN ========================
-  {
-    id: 'ch3_gongsun_zan',
-    name: 'Chương 3: Bắc Cương Công Tôn Toản',
-    era: 'Năm 192 SCN',
-    description: 'Bạch Mã Nghĩa Tòng tung hoành U Châu. Hãy phá vỡ kỵ binh tinh nhuệ của Công Tôn Toản tại Giới Kiều và Dịch Kinh!',
-    stages: [
-      {
-        id: 'ch3_s1',
-        chapterId: 'ch3_gongsun_zan',
-        name: '3-1. Bạch Mã Nghĩa Tòng',
-        bossName: 'Nghiêm Cương',
-        description: 'Nghiêm Cương dẫn ba nghìn kỵ binh áo trắng xông pha tiền tuyến.',
-        recommendedPower: 21000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'gongsun_zan', name: 'Nghiêm Cương', level: 22, troopType: 'cavalry', statScale: 1.02 },
-          { slot: 1, generalId: 'zhao_yun', name: 'Bạch Mã Kỵ Sĩ', level: 21, troopType: 'cavalry', statScale: 0.98 },
-          { slot: 7, generalId: 'liu_bei', name: 'U Châu Trống Quân', level: 21, troopType: 'drummer', statScale: 0.96 },
-          { slot: 2, generalId: 'xiahou_yuan', name: 'Bạch Mã Cung Kỵ', level: 21, troopType: 'archer', statScale: 0.98 },
-          { slot: 8, generalId: 'hua_tuo', name: 'Bắc Cương Quân Y', level: 21, troopType: 'healer', statScale: 0.95 },
-        ],
-        reward: {
-          silver: 8600,
-          merit: 4600,
-          prestige: 1200,
-          dropEquipmentIds: ['bright_silver_armor', 'dilu_horse'],
-          dropChance: 0.7,
-        },
-      },
-      {
-        id: 'ch3_s2',
-        chapterId: 'ch3_gongsun_zan',
-        name: '3-2. Bờ Sông Giới Kiều',
-        bossName: 'Điền Khải',
-        description: 'Thứ sử Thanh Châu Điền Khải lập thế trận ngăn sông tiếp ứng cho Công Tôn Toản.',
-        recommendedPower: 24500,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'zhang_fei', name: 'Điền Khải', level: 24, troopType: 'spear', statScale: 1.04 },
-          { slot: 1, generalId: 'pei_yuanshao', name: 'Thanh Châu Bộ Binh', level: 23, troopType: 'infantry', statScale: 1.0 },
-          { slot: 4, generalId: 'sun_quan', name: 'Giới Kiều Cổ Vũ', level: 23, troopType: 'drummer', statScale: 0.98 },
-          { slot: 7, generalId: 'lu_zhi', name: 'Quân Sư Bắc Cương', level: 23, troopType: 'strategist', statScale: 1.02 },
-          { slot: 5, generalId: 'gan_ning', name: 'Nỏ Thủ Giới Kiều', level: 23, troopType: 'archer', statScale: 1.0 },
-        ],
-        reward: {
-          silver: 9800,
-          merit: 5200,
-          prestige: 1380,
-          dropEquipmentIds: ['taiping_book', 'jade_tally'],
-          dropChance: 0.7,
-        },
-      },
-      {
-        id: 'ch3_s3',
-        chapterId: 'ch3_gongsun_zan',
-        name: '3-3. Phá Trận Dịch Kinh',
-        bossName: 'Triệu Vân Tiên Phong',
-        description: 'Thường Sơn Triệu Tử Long đơn thương độc mã giữ vững cửa ngõ Dịch Kinh Lâu.',
-        recommendedPower: 28500,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Triệu Vân', level: 26, troopType: 'spear', awakened: true, statScale: 1.08 },
-          { slot: 6, generalId: 'gongsun_zan', name: 'Công Tôn Việt', level: 25, troopType: 'cavalry', statScale: 1.04 },
-          { slot: 1, generalId: 'liu_bei', name: 'Nghĩa Tòng Trống', level: 25, troopType: 'drummer', statScale: 1.0 },
-          { slot: 4, generalId: 'hua_tuo', name: 'Dịch Kinh Y Sư', level: 25, troopType: 'healer', statScale: 1.0 },
-          { slot: 7, generalId: 'xiao_qiao', name: 'U Châu Vũ Cơ', level: 25, troopType: 'dancer', statScale: 1.0 },
-        ],
-        reward: {
-          silver: 11200,
-          merit: 6000,
-          prestige: 1560,
-          gold: 80,
-          dropEquipmentIds: ['dilu_horse', 'green_dragon_blade'],
-          dropChance: 0.65,
-          capturableGeneralId: 'zhao_yun',
-          captureChance: 0.65,
-        },
-      },
-      {
-        id: 'ch3_s4',
-        chapterId: 'ch3_gongsun_zan',
-        name: '3-4. Công Tôn Toản — Bạch Mã Tướng Quân',
-        bossName: 'Công Tôn Toản',
-        description: 'Trận quyết chiến cuối cùng tại Dịch Kinh trước đại bản doanh của Bạch Mã Tướng Quân.',
-        recommendedPower: 33000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Bạch Mã Đô Úy', level: 27, troopType: 'spear', awakened: true, statScale: 1.08 },
-          { slot: 6, generalId: 'zhang_liao', name: 'Đơn Kinh', level: 27, troopType: 'cavalry', statScale: 1.06 },
-          { slot: 4, generalId: 'gongsun_zan', name: 'Công Tôn Toản', level: 28, troopType: 'cavalry', awakened: true, statScale: 1.12 },
-          { slot: 2, generalId: 'xiahou_yuan', name: 'Thần Xạ U Châu', level: 27, troopType: 'archer', statScale: 1.06 },
-          { slot: 8, generalId: 'hua_tuo', name: 'Quân Y Dịch Kinh', level: 27, troopType: 'healer', statScale: 1.04 },
-        ],
-        reward: {
-          silver: 13500,
-          merit: 7200,
-          prestige: 1850,
-          gold: 120,
-          dropEquipmentIds: ['green_dragon_blade', 'phoenix_cloak'],
-          dropChance: 0.78,
-          capturableGeneralId: 'gongsun_zan',
-          captureChance: 0.9,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 4: ĐẠI CHIẾN QUAN ĐỘ ========================
-  {
-    id: 'ch4_guandu',
-    name: 'Chương 4: Đại Chiến Quan Độ',
-    era: 'Năm 200 SCN',
-    description: 'Viên Thiệu dẫn đại quân Hà Bắc nam hạ, trận quyết chiến định đoạt bá chủ phương Bắc!',
-    stages: [
-      {
-        id: 'ch4_s1',
-        chapterId: 'ch4_guandu',
-        name: '4-1. Nhan Lương — Bạch Mã',
-        bossName: 'Nhan Lương',
-        description: 'Danh tướng Hà Bắc Nhan Lương xung phong phá trại Bạch Mã.',
-        recommendedPower: 38000,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'guan_yu', name: 'Nhan Lương', level: 31, troopType: 'cavalry', awakened: true, statScale: 1.12 },
-          { slot: 1, generalId: 'zhang_fei', name: 'Hà Bắc Thương Binh', level: 30, troopType: 'spear', statScale: 1.08 },
-          { slot: 4, generalId: 'yuan_shao', name: 'Hà Bắc Cổ Vũ', level: 30, troopType: 'drummer', statScale: 1.06 },
-          { slot: 7, generalId: 'gan_ning', name: 'Hà Bắc Thần Cung', level: 30, troopType: 'archer', statScale: 1.08 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Hà Bắc Quân Y', level: 30, troopType: 'healer', statScale: 1.06 },
-        ],
-        reward: {
-          silver: 15500,
-          merit: 8400,
-          prestige: 2100,
-          dropEquipmentIds: ['green_dragon_blade', 'bagua_shield'],
-          dropChance: 0.68,
-        },
-      },
-      {
-        id: 'ch4_s2',
-        chapterId: 'ch4_guandu',
-        name: '4-2. Văn Xú — Diên Tân',
-        bossName: 'Văn Xú',
-        description: 'Văn Xú dẫn kỵ binh tinh nhuệ báo thù cho Nhan Lương tại bến Diên Tân.',
-        recommendedPower: 43000,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Văn Xú', level: 33, troopType: 'cavalry', awakened: true, statScale: 1.14 },
-          { slot: 6, generalId: 'zhang_liao', name: 'Trương Cáp', level: 32, troopType: 'spear', awakened: true, statScale: 1.12 },
-          { slot: 1, generalId: 'yuan_shao', name: 'Viên Quân Trống', level: 32, troopType: 'drummer', statScale: 1.08 },
-          { slot: 4, generalId: 'guo_jia', name: 'Thư Thụ', level: 32, troopType: 'strategist', statScale: 1.12 },
-          { slot: 7, generalId: 'diao_chan', name: 'Vũ Nữ Hà Bắc', level: 32, troopType: 'dancer', statScale: 1.08 },
-        ],
-        reward: {
-          silver: 17500,
-          merit: 9600,
-          prestige: 2350,
-          dropEquipmentIds: ['phoenix_cloak', 'jade_tally'],
-          dropChance: 0.68,
-        },
-      },
-      {
-        id: 'ch4_s3',
-        chapterId: 'ch4_guandu',
-        name: '4-3. Đấu Trí Quan Độ',
-        bossName: 'Điền Phong & Thư Thụ',
-        description: 'Quân sư Ký Châu bày mưu đào địa đạo, dùng mưa tên và chiến cổ áp chế phòng tuyến.',
-        recommendedPower: 49000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Cao Lãm', level: 34, troopType: 'infantry', awakened: true, statScale: 1.15 },
-          { slot: 1, generalId: 'zhen_ji', name: 'Chân Cơ', level: 34, troopType: 'dancer', awakened: true, statScale: 1.14 },
-          { slot: 4, generalId: 'jia_xu', name: 'Điền Phong', level: 35, troopType: 'strategist', awakened: true, statScale: 1.16 },
-          { slot: 7, generalId: 'guo_jia', name: 'Quách Đồ', level: 34, troopType: 'strategist', statScale: 1.14 },
-          { slot: 8, generalId: 'xiahou_yuan', name: 'Cúc Nghĩa Cung Nỏ', level: 34, troopType: 'archer', awakened: true, statScale: 1.14 },
-        ],
-        reward: {
-          silver: 20000,
-          merit: 11000,
-          prestige: 2650,
-          dropEquipmentIds: ['taiping_book', 'bagua_shield'],
-          dropChance: 0.7,
-          capturableGeneralId: 'zhen_ji',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch4_s4',
-        chapterId: 'ch4_guandu',
-        name: '4-4. Hỏa Thiêu Ô Sào',
-        bossName: 'Thuần Vu Quỳnh',
-        description: 'Đột kích kho lương Ô Sào trong đêm tối, cắt đứt huyết mạch đại quân Viên Thiệu.',
-        recommendedPower: 55000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Thuần Vu Quỳnh', level: 36, troopType: 'infantry', awakened: true, statScale: 1.18 },
-          { slot: 3, generalId: 'zhang_fei', name: 'Lã Uy Hoàng', level: 35, troopType: 'spear', awakened: true, statScale: 1.16 },
-          { slot: 6, generalId: 'dian_wei', name: 'Thủ Kho Ô Sào', level: 35, troopType: 'infantry', awakened: true, statScale: 1.16 },
-          { slot: 1, generalId: 'hua_tuo', name: 'Ô Sào Y Sư', level: 35, troopType: 'healer', awakened: true, statScale: 1.14 },
-          { slot: 7, generalId: 'zhang_jiao', name: 'Thẩm Phối', level: 36, troopType: 'strategist', awakened: true, statScale: 1.18 },
-        ],
-        reward: {
-          silver: 23000,
-          merit: 12600,
-          prestige: 3000,
-          gold: 100,
-          dropEquipmentIds: ['xuanwu_armor', 'phoenix_cloak'],
-          dropChance: 0.65,
-        },
-      },
-      {
-        id: 'ch4_s5',
-        chapterId: 'ch4_guandu',
-        name: '4-5. Viên Thiệu — Đại Bản Doanh',
-        bossName: 'Viên Thiệu',
-        description: 'Tứ thế tam công Viên Thiệu dốc toàn lực đại quân Hà Bắc quyết chiến Quan Độ.',
-        recommendedPower: 62000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'zhao_yun', name: 'Trương Cáp', level: 37, troopType: 'spear', awakened: true, statScale: 1.2 },
-          { slot: 1, generalId: 'yuan_shao', name: 'Viên Thiệu', level: 38, troopType: 'drummer', awakened: true, statScale: 1.24 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Thần Y Quân Doanh', level: 37, troopType: 'healer', awakened: true, statScale: 1.18 },
-          { slot: 2, generalId: 'guo_jia', name: 'Thẩm Phối', level: 37, troopType: 'strategist', awakened: true, statScale: 1.2 },
-          { slot: 8, generalId: 'gan_ning', name: 'Cúc Nghĩa', level: 37, troopType: 'archer', awakened: true, statScale: 1.2 },
-        ],
-        reward: {
-          silver: 27000,
-          merit: 14800,
-          prestige: 3500,
-          gold: 150,
-          dropEquipmentIds: ['xuanwu_armor', 'wuhou_book'],
-          dropChance: 0.75,
-          capturableGeneralId: 'yuan_shao',
-          captureChance: 0.9,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 5: HỎA THIÊU TÂN DÃ ========================
-  {
-    id: 'ch5_xinye',
-    name: 'Chương 5: Hỏa Thiêu Tân Dã',
-    era: 'Năm 207 SCN',
-    description: 'Đại quân Tào Ngụy tràn xuống Kinh Bắc. Vượt qua Bát Môn Kim Tỏa, Bác Vọng Pha và mưu kế thâm sâu của Độc Sĩ Giả Hủ!',
-    stages: [
-      {
-        id: 'ch5_s1',
-        chapterId: 'ch5_xinye',
-        name: '5-1. Tào Nhân — Bát Môn Kim Tỏa',
-        bossName: 'Tào Nhân',
-        description: 'Tào Nhân bày Bát Môn Kim Tỏa Trận phong tỏa đường tiến vào Tân Dã.',
-        recommendedPower: 70000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Lý Điển', level: 40, troopType: 'infantry', awakened: true, statScale: 1.22 },
-          { slot: 3, generalId: 'cao_cao', name: 'Tào Nhân', level: 41, troopType: 'infantry', awakened: true, statScale: 1.25 },
-          { slot: 6, generalId: 'dian_wei', name: 'Tào Hồng', level: 40, troopType: 'spear', awakened: true, statScale: 1.22 },
-          { slot: 1, generalId: 'zhen_ji', name: 'Ngụy Quân Vũ Cơ', level: 40, troopType: 'dancer', awakened: true, statScale: 1.2 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Hổ Báo Y Sư', level: 40, troopType: 'healer', awakened: true, statScale: 1.2 },
-        ],
-        reward: {
-          silver: 30000,
-          merit: 16500,
-          prestige: 3900,
-          dropEquipmentIds: ['bagua_shield', 'green_dragon_blade'],
-          dropChance: 0.68,
-        },
-      },
-      {
-        id: 'ch5_s2',
-        chapterId: 'ch5_xinye',
-        name: '5-2. Phục Kích Bác Vọng Pha',
-        bossName: 'Hạ Hầu Đôn',
-        description: 'Hạ Hầu Đôn lĩnh mười vạn tinh binh tiến vào hẻm núi Bác Vọng Pha rực lửa.',
-        recommendedPower: 78000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Hạ Hầu Đôn', level: 43, troopType: 'cavalry', awakened: true, statScale: 1.28 },
-          { slot: 6, generalId: 'zhang_liao', name: 'Vu Cấm', level: 42, troopType: 'spear', awakened: true, statScale: 1.25 },
-          { slot: 4, generalId: 'xiahou_yuan', name: 'Hạ Hầu Lan', level: 42, troopType: 'archer', awakened: true, statScale: 1.25 },
-          { slot: 2, generalId: 'cao_cao', name: 'Tào Ngụy Trống Quân', level: 42, troopType: 'drummer', awakened: true, statScale: 1.22 },
-          { slot: 8, generalId: 'guo_jia', name: 'Hàn Hạo', level: 42, troopType: 'strategist', awakened: true, statScale: 1.24 },
-        ],
-        reward: {
-          silver: 34000,
-          merit: 18500,
-          prestige: 4300,
-          dropEquipmentIds: ['phoenix_cloak', 'xuanwu_armor'],
-          dropChance: 0.7,
-          capturableGeneralId: 'xiahou_dun',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch5_s3',
-        chapterId: 'ch5_xinye',
-        name: '5-3. Hỏa Công Tân Dã Thành',
-        bossName: 'Hạ Hầu Uyên',
-        description: 'Tào Hồng và Hạ Hầu Uyên vây hãm thành Tân Dã giữa biển lửa ngút trời.',
-        recommendedPower: 88000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'xu_chu', name: 'Hứa Chử Tiên Phong', level: 44, troopType: 'infantry', awakened: true, statScale: 1.28 },
-          { slot: 1, generalId: 'cao_cao', name: 'Tào Thuần', level: 44, troopType: 'drummer', awakened: true, statScale: 1.26 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Quân Y Hổ Báo', level: 44, troopType: 'healer', awakened: true, statScale: 1.25 },
-          { slot: 2, generalId: 'xiahou_yuan', name: 'Hạ Hầu Uyên', level: 45, troopType: 'archer', awakened: true, statScale: 1.3 },
-          { slot: 8, generalId: 'guo_jia', name: 'Trình Dục', level: 44, troopType: 'strategist', awakened: true, statScale: 1.28 },
-        ],
-        reward: {
-          silver: 38000,
-          merit: 21000,
-          prestige: 4800,
-          gold: 110,
-          dropEquipmentIds: ['wuhou_book', 'dilu_horse'],
-          dropChance: 0.72,
-          capturableGeneralId: 'xiahou_yuan',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch5_s4',
-        chapterId: 'ch5_xinye',
-        name: '5-4. Độc Sĩ Giả Hủ — Truy Kích Trường Bản',
-        bossName: 'Giả Hủ',
-        description: 'Độc Sĩ Giả Hủ điều động Hổ Báo Kỵ truy sát gắt gao trên đường rút quân Trường Bản.',
-        recommendedPower: 98000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Hạ Hầu Đôn', level: 46, troopType: 'cavalry', awakened: true, statScale: 1.32 },
-          { slot: 1, generalId: 'zhen_ji', name: 'Hổ Báo Vũ Cơ', level: 46, troopType: 'dancer', awakened: true, statScale: 1.28 },
-          { slot: 4, generalId: 'jia_xu', name: 'Giả Hủ', level: 47, troopType: 'strategist', awakened: true, statScale: 1.34 },
-          { slot: 7, generalId: 'cao_cao', name: 'Tào Ngụy Trống', level: 46, troopType: 'drummer', awakened: true, statScale: 1.28 },
-          { slot: 8, generalId: 'zhang_liao', name: 'Trương Liêu', level: 46, troopType: 'cavalry', awakened: true, statScale: 1.32 },
-        ],
-        reward: {
-          silver: 44000,
-          merit: 24000,
-          prestige: 5400,
-          gold: 160,
-          dropEquipmentIds: ['wuhou_book', 'sky_piercer'],
-          dropChance: 0.78,
-          capturableGeneralId: 'jia_xu',
-          captureChance: 0.85,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 6: ĐẠI CHIẾN XÍCH BÍCH ========================
-  {
-    id: 'ch6_chibi',
-    name: 'Chương 6: Đại Chiến Xích Bích',
-    era: 'Năm 208 SCN',
-    description: 'Liên quân Tôn - Lưu đại chiến thủy quân Tào Tháo trên sông Trường Giang, định hình thế chân vạc Tam Quốc!',
-    stages: [
-      {
-        id: 'ch6_s1',
-        chapterId: 'ch6_chibi',
-        name: '6-1. Thủy Quân Sái Mạo',
-        bossName: 'Sái Mạo',
-        description: 'Liên hoàn chiến thuyền Kinh Châu giăng kín mặt sông Trường Giang.',
-        recommendedPower: 110000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'xiahou_dun', name: 'Trương Doãn', level: 49, troopType: 'infantry', awakened: true, statScale: 1.34 },
-          { slot: 1, generalId: 'diao_chan', name: 'Thủy Sư Vũ Cơ', level: 49, troopType: 'dancer', awakened: true, statScale: 1.3 },
-          { slot: 4, generalId: 'zhou_yu', name: 'Sái Mạo', level: 50, troopType: 'strategist', awakened: true, statScale: 1.36 },
-          { slot: 7, generalId: 'sun_quan', name: 'Thủy Quân Trống', level: 49, troopType: 'drummer', awakened: true, statScale: 1.32 },
-          { slot: 8, generalId: 'gan_ning', name: 'Thủy Sư Thần Cung', level: 49, troopType: 'archer', awakened: true, statScale: 1.34 },
-        ],
-        reward: {
-          silver: 48000,
-          merit: 26500,
-          prestige: 6000,
-          dropEquipmentIds: ['xuanwu_armor', 'bagua_shield'],
-          dropChance: 0.68,
-        },
-      },
-      {
-        id: 'ch6_s2',
-        chapterId: 'ch6_chibi',
-        name: '6-2. Liên Hoàn Thuyền Chiến',
-        bossName: 'Trương Liêu Thủy Sư',
-        description: 'Trương Liêu và Văn Sính thống lĩnh tiền đội chiến thuyền xích sắt chặn ngang đại giang.',
-        recommendedPower: 122000,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'zhang_liao', name: 'Trương Liêu', level: 52, troopType: 'cavalry', awakened: true, statScale: 1.38 },
-          { slot: 1, generalId: 'xu_chu', name: 'Văn Sính', level: 51, troopType: 'infantry', awakened: true, statScale: 1.36 },
-          { slot: 4, generalId: 'cao_cao', name: 'Liên Hoàn Trống', level: 51, troopType: 'drummer', awakened: true, statScale: 1.34 },
-          { slot: 7, generalId: 'xiahou_yuan', name: 'Hỏa Tiễn Nỏ Thủ', level: 51, troopType: 'archer', awakened: true, statScale: 1.36 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Thủy Trại Y Sư', level: 51, troopType: 'healer', awakened: true, statScale: 1.34 },
-        ],
-        reward: {
-          silver: 54000,
-          merit: 29500,
-          prestige: 6600,
-          dropEquipmentIds: ['sky_piercer', 'phoenix_cloak'],
-          dropChance: 0.7,
-        },
-      },
-      {
-        id: 'ch6_s3',
-        chapterId: 'ch6_chibi',
-        name: '6-3. Đông Phong Mượn Tên',
-        bossName: 'Chu Du & Gia Cát',
-        description: 'Thử thách đỉnh cao trước hai đại kỳ tài Chu Du - Gia Cát Lượng giữa làn sương mù Trường Giang.',
-        recommendedPower: 134000,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'gan_ning', name: 'Cam Ninh', level: 53, troopType: 'archer', awakened: true, statScale: 1.4 },
-          { slot: 6, generalId: 'zhao_yun', name: 'Triệu Vân', level: 53, troopType: 'spear', awakened: true, statScale: 1.4 },
-          { slot: 1, generalId: 'da_qiao', name: 'Đại Kiều', level: 53, troopType: 'healer', awakened: true, statScale: 1.36 },
-          { slot: 4, generalId: 'zhou_yu', name: 'Chu Du', level: 54, troopType: 'strategist', awakened: true, statScale: 1.42 },
-          { slot: 7, generalId: 'zhuge_liang', name: 'Gia Cát Lượng', level: 54, troopType: 'strategist', awakened: true, statScale: 1.44 },
-        ],
-        reward: {
-          silver: 60000,
-          merit: 33000,
-          prestige: 7300,
-          gold: 120,
-          dropEquipmentIds: ['wuhou_book', 'red_hare'],
-          dropChance: 0.72,
-          capturableGeneralId: 'da_qiao',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch6_s4',
-        chapterId: 'ch6_chibi',
-        name: '6-4. Hỏa Thiêu Xích Bích — Hổ Si Hứa Chử',
-        bossName: 'Hứa Chử',
-        description: 'Giữa biển lửa Xích Bích, Hổ Si Hứa Chử liều chết mở đường máu hộ giá Tào Tháo!',
-        recommendedPower: 146000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'dian_wei', name: 'Hổ Vệ Đô Úy', level: 55, troopType: 'infantry', awakened: true, statScale: 1.42 },
-          { slot: 3, generalId: 'xu_chu', name: 'Hứa Chử', level: 56, troopType: 'infantry', awakened: true, statScale: 1.46 },
-          { slot: 6, generalId: 'xiahou_dun', name: 'Từ Hoảng', level: 55, troopType: 'spear', awakened: true, statScale: 1.42 },
-          { slot: 1, generalId: 'hua_tuo', name: 'Ngụy Quân Thần Y', level: 55, troopType: 'healer', awakened: true, statScale: 1.4 },
-          { slot: 7, generalId: 'jia_xu', name: 'Tuân Du', level: 55, troopType: 'strategist', awakened: true, statScale: 1.42 },
-        ],
-        reward: {
-          silver: 68000,
-          merit: 37000,
-          prestige: 8100,
-          gold: 140,
-          dropEquipmentIds: ['xuanwu_armor', 'imperial_seal'],
-          dropChance: 0.75,
-          capturableGeneralId: 'xu_chu',
-          captureChance: 0.85,
-        },
-      },
-      {
-        id: 'ch6_s5',
-        chapterId: 'ch6_chibi',
-        name: '6-5. Quyết Chiến Xích Bích — Tào Tháo',
-        bossName: 'Tào Tháo',
-        description: 'Trận chiến tối thượng trước đội hình tinh nhuệ nhất của Ngụy Vũ Đế Tào Tháo tại Hoa Dung Đạo!',
-        recommendedPower: 160000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'dian_wei', name: 'Điển Vi', level: 56, troopType: 'infantry', awakened: true, statScale: 1.46 },
-          { slot: 6, generalId: 'zhang_liao', name: 'Trương Liêu', level: 56, troopType: 'cavalry', awakened: true, statScale: 1.46 },
-          { slot: 4, generalId: 'cao_cao', name: 'Tào Tháo', level: 57, troopType: 'drummer', awakened: true, statScale: 1.5 },
-          { slot: 2, generalId: 'guo_jia', name: 'Quách Gia', level: 56, troopType: 'strategist', awakened: true, statScale: 1.46 },
-          { slot: 8, generalId: 'xu_chu', name: 'Hứa Chử', level: 56, troopType: 'infantry', awakened: true, statScale: 1.48 },
-        ],
-        reward: {
-          silver: 78000,
-          merit: 42000,
-          prestige: 9200,
-          gold: 200,
-          dropEquipmentIds: ['sky_piercer', 'red_hare', 'imperial_seal'],
-          dropChance: 0.85,
-          capturableGeneralId: 'dian_wei',
-          captureChance: 0.75,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 7: BÌNH ĐỊNH KINH CHÂU & ÍCH CHÂU ========================
-  {
-    id: 'ch7_jing_yi',
-    name: 'Chương 7: Bình Định Kinh Châu & Ích Châu',
-    era: 'Năm 209–214 SCN',
-    description: 'Thu phục Tứ Quận Kinh Nam, tiến quân qua ải hiểm Tây Xuyên, bình định thiên phủ chi quốc Ích Châu!',
-    stages: [
-      {
-        id: 'ch7_s1',
-        chapterId: 'ch7_jing_yi',
-        name: '7-1. Nam Quận — Tranh Đoạt Giang Lăng',
-        bossName: 'Tào Nhân Nam Quận',
-        description: 'Công phá thành Giang Lăng kiên cố, đoạt lấy yết hầu Kinh Châu.',
-        recommendedPower: 175000,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'xiahou_dun', name: 'Tào Nhân', level: 60, troopType: 'infantry', awakened: true, statScale: 1.5 },
-          { slot: 1, generalId: 'xu_chu', name: 'Ngưu Kim', level: 59, troopType: 'cavalry', awakened: true, statScale: 1.48 },
-          { slot: 4, generalId: 'cao_cao', name: 'Giang Lăng Cổ Vũ', level: 59, troopType: 'drummer', awakened: true, statScale: 1.46 },
-          { slot: 7, generalId: 'xiahou_yuan', name: 'Thủ Thành Thần Cung', level: 59, troopType: 'archer', awakened: true, statScale: 1.48 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Nam Quận Y Sư', level: 59, troopType: 'healer', awakened: true, statScale: 1.46 },
-        ],
-        reward: {
-          silver: 86000,
-          merit: 46000,
-          prestige: 10200,
-          dropEquipmentIds: ['xuanwu_armor', 'green_dragon_blade'],
-          dropChance: 0.72,
-        },
-      },
-      {
-        id: 'ch7_s2',
-        chapterId: 'ch7_jing_yi',
-        name: '7-2. Kinh Nam — Bạch Y Độ Giang',
-        bossName: 'Lữ Mông',
-        description: 'Đô đốc Đông Ngô Lữ Mông dẫn thủy quân tinh nhuệ tranh đoạt vùng Kinh Nam.',
-        recommendedPower: 190000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'lu_meng', name: 'Lữ Mông', level: 62, troopType: 'spear', awakened: true, statScale: 1.54 },
-          { slot: 1, generalId: 'gan_ning', name: 'Cam Ninh', level: 61, troopType: 'archer', awakened: true, statScale: 1.5 },
-          { slot: 7, generalId: 'sun_quan', name: 'Đông Ngô Trống', level: 61, troopType: 'drummer', awakened: true, statScale: 1.48 },
-          { slot: 2, generalId: 'lu_xun', name: 'Lục Tốn', level: 61, troopType: 'strategist', awakened: true, statScale: 1.52 },
-          { slot: 8, generalId: 'da_qiao', name: 'Giang Đông Y Sư', level: 61, troopType: 'healer', awakened: true, statScale: 1.48 },
-        ],
-        reward: {
-          silver: 94000,
-          merit: 50000,
-          prestige: 11200,
-          dropEquipmentIds: ['wuhou_book', 'bagua_shield'],
-          dropChance: 0.72,
-          capturableGeneralId: 'lu_meng',
-          captureChance: 0.7,
-        },
-      },
-      {
-        id: 'ch7_s3',
-        chapterId: 'ch7_jing_yi',
-        name: '7-3. Trường Sa — Lão Tướng Hoàng Trung',
-        bossName: 'Hoàng Trung',
-        description: 'Lão tướng bách phát bách trúng Hoàng Trung trấn giữ thành Trường Sa.',
-        recommendedPower: 205000,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'guan_yu', name: 'Ngụy Diên', level: 62, troopType: 'infantry', awakened: true, statScale: 1.54 },
-          { slot: 6, generalId: 'zhang_fei', name: 'Hàn Huyền Hộ Vệ', level: 62, troopType: 'spear', awakened: true, statScale: 1.52 },
-          { slot: 1, generalId: 'liu_bei', name: 'Trường Sa Trống', level: 62, troopType: 'drummer', awakened: true, statScale: 1.5 },
-          { slot: 4, generalId: 'huang_zhong', name: 'Hoàng Trung', level: 63, troopType: 'archer', awakened: true, statScale: 1.58 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Trường Sa Y Sư', level: 62, troopType: 'healer', awakened: true, statScale: 1.5 },
-        ],
-        reward: {
-          silver: 105000,
-          merit: 56000,
-          prestige: 12400,
-          gold: 150,
-          dropEquipmentIds: ['sky_piercer', 'xuanwu_armor'],
-          dropChance: 0.78,
-          capturableGeneralId: 'huang_zhong',
-          captureChance: 0.9,
-        },
-      },
-      {
-        id: 'ch7_s4',
-        chapterId: 'ch7_jing_yi',
-        name: '7-4. Lạc Phượng Pha — Tiến Vào Tây Xuyên',
-        bossName: 'Trương Nhiệm',
-        description: 'Danh tướng Tây Xuyên Trương Nhiệm mai phục tại hẻm núi Lạc Phượng Pha hiểm trở.',
-        recommendedPower: 220000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Trương Nhiệm', level: 65, troopType: 'spear', awakened: true, statScale: 1.58 },
-          { slot: 1, generalId: 'xiao_qiao', name: 'Ba Thục Vũ Cơ', level: 64, troopType: 'dancer', awakened: true, statScale: 1.54 },
-          { slot: 4, generalId: 'huang_zhong', name: 'Phục Binh Thần Xạ', level: 64, troopType: 'archer', awakened: true, statScale: 1.56 },
-          { slot: 7, generalId: 'lu_zhi', name: 'Hoàng Quyền', level: 64, troopType: 'strategist', awakened: true, statScale: 1.56 },
-          { slot: 8, generalId: 'hua_tuo', name: 'Tây Xuyên Quân Y', level: 64, troopType: 'healer', awakened: true, statScale: 1.54 },
-        ],
-        reward: {
-          silver: 116000,
-          merit: 62000,
-          prestige: 13600,
-          dropEquipmentIds: ['red_hare', 'wuhou_book'],
-          dropChance: 0.75,
-        },
-      },
-      {
-        id: 'ch7_s5',
-        chapterId: 'ch7_jing_yi',
-        name: '7-5. Thành Đô Quy Hàng',
-        bossName: 'Nghiêm Nhan & Cơ Quan Trận',
-        description: 'Phá vỡ phòng tuyến cuối cùng trước cửa thành Thành Đô, thu phục toàn cõi Ích Châu!',
-        recommendedPower: 235000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'zhang_fei', name: 'Nghiêm Nhan', level: 65, troopType: 'spear', awakened: true, statScale: 1.6 },
-          { slot: 3, generalId: 'huang_zhong', name: 'Lôi Đồng', level: 65, troopType: 'infantry', awakened: true, statScale: 1.6 },
-          { slot: 6, generalId: 'guan_yu', name: 'Ngô Lan', level: 65, troopType: 'cavalry', awakened: true, statScale: 1.6 },
-          { slot: 1, generalId: 'yue_ying', name: 'Hoàng Nguyệt Anh', level: 66, troopType: 'strategist', awakened: true, statScale: 1.62 },
-          { slot: 7, generalId: 'liu_bei', name: 'Thành Đô Cổ Vũ', level: 65, troopType: 'drummer', awakened: true, statScale: 1.58 },
-        ],
-        reward: {
-          silver: 130000,
-          merit: 70000,
-          prestige: 15000,
-          gold: 220,
-          dropEquipmentIds: ['imperial_seal', 'sky_piercer'],
-          dropChance: 0.85,
-          capturableGeneralId: 'yue_ying',
-          captureChance: 0.8,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 8: CHIẾN DỊCH HỢP PHÌ & HÁN TRUNG ========================
-  {
-    id: 'ch8_hefei_hanzhong',
-    name: 'Chương 8: Chiến Dịch Hợp Phì & Hán Trung',
-    era: 'Năm 215–219 SCN',
-    description: 'Tiêu Dao Tân chấn động Giang Đông, Định Quân Sơn vang danh Hán Trung! Đối đầu Thái Sử Từ, Trương Liêu và chủ lực Tào - Tôn.',
-    stages: [
-      {
-        id: 'ch8_s1',
-        chapterId: 'ch8_hefei_hanzhong',
-        name: '8-1. Tiêu Dao Tân — Uy Chấn Hợp Phì',
-        bossName: 'Trương Liêu',
-        description: 'Trương Văn Viễn chỉ với tám trăm tử sĩ xung kích phá tan đại trại Tiêu Dao Tân!',
-        recommendedPower: 255000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'zhang_liao', name: 'Trương Liêu', level: 69, troopType: 'cavalry', awakened: true, statScale: 1.66 },
-          { slot: 6, generalId: 'xu_chu', name: 'Nhạc Tiến', level: 68, troopType: 'infantry', awakened: true, statScale: 1.62 },
-          { slot: 4, generalId: 'xiahou_dun', name: 'Lý Điển', level: 68, troopType: 'spear', awakened: true, statScale: 1.62 },
-          { slot: 2, generalId: 'cao_cao', name: 'Hợp Phì Trống Quân', level: 68, troopType: 'drummer', awakened: true, statScale: 1.6 },
-          { slot: 8, generalId: 'guo_jia', name: 'Tư Mã Lãng', level: 68, troopType: 'strategist', awakened: true, statScale: 1.62 },
-        ],
-        reward: {
-          silver: 145000,
-          merit: 78000,
-          prestige: 16500,
-          dropEquipmentIds: ['sky_piercer', 'red_hare'],
-          dropChance: 0.74,
-          capturableGeneralId: 'zhang_liao',
-          captureChance: 0.7,
-        },
-      },
-      {
-        id: 'ch8_s2',
-        chapterId: 'ch8_hefei_hanzhong',
-        name: '8-2. Mãnh Tướng Đông Ngô — Thái Sử Từ',
-        bossName: 'Thái Sử Từ',
-        description: 'Thần tiễn song kích Thái Sử Từ xuất trận trước thành Hợp Phì với khí thế kinh thiên.',
-        recommendedPower: 275000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'taishi_ci', name: 'Thái Sử Từ', level: 71, troopType: 'archer', awakened: true, statScale: 1.7 },
-          { slot: 1, generalId: 'gan_ning', name: 'Cam Ninh', level: 70, troopType: 'cavalry', awakened: true, statScale: 1.66 },
-          { slot: 7, generalId: 'sun_quan', name: 'Tôn Quyền', level: 70, troopType: 'drummer', awakened: true, statScale: 1.64 },
-          { slot: 2, generalId: 'lu_meng', name: 'Lữ Mông', level: 70, troopType: 'spear', awakened: true, statScale: 1.66 },
-          { slot: 8, generalId: 'da_qiao', name: 'Đông Ngô Y Sư', level: 70, troopType: 'healer', awakened: true, statScale: 1.64 },
-        ],
-        reward: {
-          silver: 160000,
-          merit: 86000,
-          prestige: 18000,
-          gold: 160,
-          dropEquipmentIds: ['xuanwu_armor', 'sky_piercer'],
-          dropChance: 0.78,
-          capturableGeneralId: 'taishi_ci',
-          captureChance: 0.9,
-        },
-      },
-      {
-        id: 'ch8_s3',
-        chapterId: 'ch8_hefei_hanzhong',
-        name: '8-3. Nhu Tu Khẩu — Hào Khí Giang Đông',
-        bossName: 'Tôn Sách & Lục Tốn',
-        description: 'Đối đầu tinh thần Tiểu Bá Vương Tôn Sách cùng mưu lược Hỏa Thiêu Liên Doanh của Lục Tốn.',
-        recommendedPower: 295000,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'sun_ce', name: 'Tôn Sách', level: 72, troopType: 'cavalry', awakened: true, statScale: 1.72 },
-          { slot: 6, generalId: 'taishi_ci', name: 'Chu Thái', level: 71, troopType: 'infantry', awakened: true, statScale: 1.68 },
-          { slot: 1, generalId: 'xiao_qiao', name: 'Tiểu Kiều', level: 71, troopType: 'dancer', awakened: true, statScale: 1.66 },
-          { slot: 4, generalId: 'lu_xun', name: 'Lục Tốn', level: 72, troopType: 'strategist', awakened: true, statScale: 1.72 },
-          { slot: 7, generalId: 'zhou_yu', name: 'Chu Du', level: 71, troopType: 'strategist', awakened: true, statScale: 1.7 },
-        ],
-        reward: {
-          silver: 175000,
-          merit: 94000,
-          prestige: 19600,
-          dropEquipmentIds: ['wuhou_book', 'imperial_seal'],
-          dropChance: 0.76,
-          capturableGeneralId: 'sun_ce',
-          captureChance: 0.7,
-        },
-      },
-      {
-        id: 'ch8_s4',
-        chapterId: 'ch8_hefei_hanzhong',
-        name: '8-4. Núi Định Quân',
-        bossName: 'Hạ Hầu Uyên',
-        description: 'Trận chiến sinh tử trên đỉnh Định Quân Sơn giữa đại quân Thục Hán và Tào Ngụy!',
-        recommendedPower: 315000,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'xiahou_yuan', name: 'Hạ Hầu Uyên', level: 74, troopType: 'archer', awakened: true, statScale: 1.76 },
-          { slot: 1, generalId: 'zhang_liao', name: 'Trương Cáp', level: 73, troopType: 'spear', awakened: true, statScale: 1.72 },
-          { slot: 4, generalId: 'cao_cao', name: 'Định Quân Trống', level: 73, troopType: 'drummer', awakened: true, statScale: 1.7 },
-          { slot: 7, generalId: 'xu_chu', name: 'Quách Hoài', level: 73, troopType: 'infantry', awakened: true, statScale: 1.72 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Ngụy Doanh Y Sư', level: 73, troopType: 'healer', awakened: true, statScale: 1.7 },
-        ],
-        reward: {
-          silver: 192000,
-          merit: 104000,
-          prestige: 21500,
-          dropEquipmentIds: ['red_hare', 'xuanwu_armor'],
-          dropChance: 0.78,
-        },
-      },
-      {
-        id: 'ch8_s5',
-        chapterId: 'ch8_hefei_hanzhong',
-        name: '8-5. Sông Hán Thủy — Hán Trung Vương',
-        bossName: 'Tào Tháo & Lục Tốn',
-        description: 'Trận quyết chiến giành quyền làm chủ Hán Trung, đặt nền móng Bắc Phạt Trung Nguyên.',
-        recommendedPower: 335000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Từ Hoảng', level: 74, troopType: 'infantry', awakened: true, statScale: 1.76 },
-          { slot: 3, generalId: 'cao_cao', name: 'Tào Tháo', level: 75, troopType: 'drummer', awakened: true, statScale: 1.8 },
-          { slot: 6, generalId: 'xiahou_dun', name: 'Tào Chương', level: 74, troopType: 'cavalry', awakened: true, statScale: 1.76 },
-          { slot: 1, generalId: 'lu_xun', name: 'Lục Tốn', level: 75, troopType: 'strategist', awakened: true, statScale: 1.78 },
-          { slot: 7, generalId: 'zhen_ji', name: 'Chân Cơ', level: 74, troopType: 'dancer', awakened: true, statScale: 1.74 },
-        ],
-        reward: {
-          silver: 215000,
-          merit: 118000,
-          prestige: 24000,
-          gold: 250,
-          dropEquipmentIds: ['imperial_seal', 'sky_piercer', 'wuhou_book'],
-          dropChance: 0.88,
-          capturableGeneralId: 'lu_xun',
-          captureChance: 0.75,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 9: TÂY LƯƠNG & BÌNH ĐỊNH NAM MAN ========================
-  {
-    id: 'ch9_xiliang_nanman',
-    name: 'Chương 9: Tây Lương & Bình Định Nam Man',
-    era: 'Năm 222–225 SCN',
-    description: 'Chinh phục thiết kỵ Tây Lương lừng danh thiên hạ và bình định rừng sâu Nam Man để yên ổn hậu phương!',
-    stages: [
-      {
-        id: 'ch9_s1',
-        chapterId: 'ch9_xiliang_nanman',
-        name: '9-1. Đồng Quan — Tây Lương Thiết Kỵ',
-        bossName: 'Bàng Đức',
-        description: 'Bạch Mã Tướng Quân Bàng Đức dẫn thiết kỵ Tây Lương xung phong như vũ bão tại Đồng Quan.',
-        recommendedPower: 360000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'ma_chao', name: 'Bàng Đức', level: 78, troopType: 'cavalry', awakened: true, statScale: 1.82 },
-          { slot: 1, generalId: 'gongsun_zan', name: 'Mã Đại', level: 77, troopType: 'cavalry', awakened: true, statScale: 1.8 },
-          { slot: 7, generalId: 'yuan_shao', name: 'Hàn Toại Trống', level: 77, troopType: 'drummer', awakened: true, statScale: 1.78 },
-          { slot: 2, generalId: 'taishi_ci', name: 'Tây Lương Kỵ Xạ', level: 77, troopType: 'archer', awakened: true, statScale: 1.8 },
-          { slot: 8, generalId: 'hua_tuo', name: 'Quan Trung Y Sư', level: 77, troopType: 'healer', awakened: true, statScale: 1.78 },
-        ],
-        reward: {
-          silver: 240000,
-          merit: 130000,
-          prestige: 26500,
-          dropEquipmentIds: ['red_hare', 'sky_piercer'],
-          dropChance: 0.8,
-        },
-      },
-      {
-        id: 'ch9_s2',
-        chapterId: 'ch9_xiliang_nanman',
-        name: '9-2. Đằng Giáp Binh — Rừng Rậm Nam Man',
-        bossName: 'Ngột Đột Cốt',
-        description: 'Vua nước Ô Qua Ngột Đột Cốt thống lĩnh đội quân Đằng Giáp đao thương bất nhập!',
-        recommendedPower: 385000,
-        formationId: 'square_circle',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Ngột Đột Cốt', level: 80, troopType: 'infantry', awakened: true, statScale: 1.86 },
-          { slot: 3, generalId: 'dian_wei', name: 'Đằng Giáp Tiên Phong', level: 79, troopType: 'infantry', awakened: true, statScale: 1.84 },
-          { slot: 6, generalId: 'zhang_fei', name: 'Tượng Binh Nam Man', level: 79, troopType: 'spear', awakened: true, statScale: 1.84 },
-          { slot: 1, generalId: 'diao_chan', name: 'Nam Man Vu Nữ', level: 79, troopType: 'dancer', awakened: true, statScale: 1.82 },
-          { slot: 7, generalId: 'zhang_jiao', name: 'Mộc Lộc Đại Vương', level: 79, troopType: 'strategist', awakened: true, statScale: 1.84 },
-        ],
-        reward: {
-          silver: 265000,
-          merit: 145000,
-          prestige: 29000,
-          dropEquipmentIds: ['xuanwu_armor', 'imperial_seal'],
-          dropChance: 0.8,
-        },
-      },
-      {
-        id: 'ch9_s3',
-        chapterId: 'ch9_xiliang_nanman',
-        name: '9-3. Thất Cầm Mạnh Hoạch',
-        bossName: 'Mạnh Hoạch & Chúc Dung',
-        description: 'Lần thứ bảy bắt sống Nam Man Vương Mạnh Hoạch và Hỏa Thần Chúc Dung Phu Nhân.',
-        recommendedPower: 415000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Mạnh Hoạch', level: 81, troopType: 'infantry', awakened: true, statScale: 1.9 },
-          { slot: 1, generalId: 'diao_chan', name: 'Chúc Dung', level: 81, troopType: 'dancer', awakened: true, statScale: 1.86 },
-          { slot: 4, generalId: 'hua_tuo', name: 'Hoa Đà Nam Cương', level: 80, troopType: 'healer', awakened: true, statScale: 1.86 },
-          { slot: 7, generalId: 'sun_quan', name: 'Nam Man Chiến Cổ', level: 80, troopType: 'drummer', awakened: true, statScale: 1.84 },
-          { slot: 8, generalId: 'jia_xu', name: 'Đóa Tư Đại Vương', level: 80, troopType: 'strategist', awakened: true, statScale: 1.88 },
-        ],
-        reward: {
-          silver: 295000,
-          merit: 162000,
-          prestige: 32000,
-          gold: 200,
-          dropEquipmentIds: ['wuhou_book', 'red_hare'],
-          dropChance: 0.82,
-          capturableGeneralId: 'hua_tuo',
-          captureChance: 0.75,
-        },
-      },
-      {
-        id: 'ch9_s4',
-        chapterId: 'ch9_xiliang_nanman',
-        name: '9-4. Cẩm Mã Siêu — Thần Uy Thiên Tướng',
-        bossName: 'Mã Siêu',
-        description: 'Thần Uy Thiên Tướng Mã Siêu áo giáp bạc dẫn Tây Lương Thiết Kỵ quyết chiến đỉnh cao!',
-        recommendedPower: 445000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Mã Đại', level: 82, troopType: 'cavalry', awakened: true, statScale: 1.9 },
-          { slot: 6, generalId: 'lu_bu', name: 'Tây Lương Hổ Tướng', level: 82, troopType: 'cavalry', awakened: true, statScale: 1.92 },
-          { slot: 4, generalId: 'ma_chao', name: 'Mã Siêu', level: 83, troopType: 'cavalry', awakened: true, statScale: 1.96 },
-          { slot: 2, generalId: 'huang_zhong', name: 'Tây Lương Thần Xạ', level: 82, troopType: 'archer', awakened: true, statScale: 1.9 },
-          { slot: 8, generalId: 'liu_bei', name: 'Tây Lương Trống Quân', level: 82, troopType: 'drummer', awakened: true, statScale: 1.88 },
-        ],
-        reward: {
-          silver: 330000,
-          merit: 185000,
-          prestige: 36000,
-          gold: 280,
-          dropEquipmentIds: ['sky_piercer', 'red_hare', 'imperial_seal'],
-          dropChance: 0.9,
-          capturableGeneralId: 'ma_chao',
-          captureChance: 0.9,
-        },
-      },
-    ],
-  },
-
-  // ======================== CHƯƠNG 10: BẮC PHẠT KỲ SƠN ========================
-  {
-    id: 'ch10_qishan',
-    name: 'Chương 10: Bắc Phạt Kỳ Sơn',
-    era: 'Năm 228–234 SCN',
-    description: 'Lục xuất Kỳ Sơn, Ngũ Trượng Nguyên rực lửa! Đại chiến tối thượng trước Ấu Lân Khương Duy và Trủng Hổ Tư Mã Ý!',
-    stages: [
-      {
-        id: 'ch10_s1',
-        chapterId: 'ch10_qishan',
-        name: '10-1. Nhai Đình Huyết Chiến',
-        bossName: 'Trương Cáp',
-        description: 'Trương Cáp dẫn đại quân Ngụy cắt đứt đường nước tại Nhai Đình, thế trận ngàn cân treo sợi tóc.',
-        recommendedPower: 480000,
-        formationId: 'fish_scale',
-        enemies: [
-          { slot: 3, generalId: 'zhang_liao', name: 'Trương Cáp', level: 86, troopType: 'spear', awakened: true, statScale: 1.98 },
-          { slot: 1, generalId: 'xiahou_dun', name: 'Tào Chân', level: 85, troopType: 'infantry', awakened: true, statScale: 1.95 },
-          { slot: 4, generalId: 'cao_cao', name: 'Lũng Hữu Trống', level: 85, troopType: 'drummer', awakened: true, statScale: 1.92 },
-          { slot: 7, generalId: 'xiahou_yuan', name: 'Quách Hoài', level: 85, troopType: 'archer', awakened: true, statScale: 1.95 },
-          { slot: 5, generalId: 'hua_tuo', name: 'Ngụy Doanh Thần Y', level: 85, troopType: 'healer', awakened: true, statScale: 1.92 },
-        ],
-        reward: {
-          silver: 360000,
-          merit: 205000,
-          prestige: 40000,
-          dropEquipmentIds: ['sky_piercer', 'xuanwu_armor'],
-          dropChance: 0.85,
-        },
-      },
-      {
-        id: 'ch10_s2',
-        chapterId: 'ch10_qishan',
-        name: '10-2. Không Thành Kế — Tây Thành',
-        bossName: 'Tư Mã Chiêu',
-        description: 'Tiếng đàn réo rắt trên lầu thành Tây Thành đối mặt 15 vạn đại quân Tư Mã.',
-        recommendedPower: 515000,
-        formationId: 'crane_wing',
-        enemies: [
-          { slot: 0, generalId: 'xu_chu', name: 'Tư Mã Sư', level: 86, troopType: 'infantry', awakened: true, statScale: 2.0 },
-          { slot: 6, generalId: 'ma_chao', name: 'Đặng Ngải', level: 86, troopType: 'cavalry', awakened: true, statScale: 2.0 },
-          { slot: 1, generalId: 'zhen_ji', name: 'Lạc Dương Vũ Cơ', level: 86, troopType: 'dancer', awakened: true, statScale: 1.96 },
-          { slot: 4, generalId: 'sima_yi', name: 'Tư Mã Chiêu', level: 87, troopType: 'strategist', awakened: true, statScale: 2.04 },
-          { slot: 7, generalId: 'jia_xu', name: 'Chung Hội', level: 86, troopType: 'strategist', awakened: true, statScale: 2.0 },
-        ],
-        reward: {
-          silver: 400000,
-          merit: 230000,
-          prestige: 44000,
-          dropEquipmentIds: ['wuhou_book', 'red_hare'],
-          dropChance: 0.85,
-        },
-      },
-      {
-        id: 'ch10_s3',
-        chapterId: 'ch10_qishan',
-        name: '10-3. Kỳ Sơn Đấu Trận — Ấu Lân Khương Duy',
-        bossName: 'Khương Duy',
-        description: 'Thiên Thủy Kỳ Lân Nhi Khương Duy văn võ song toàn, thống lĩnh tinh nhuệ quyết đấu tại Kỳ Sơn!',
-        recommendedPower: 555000,
-        formationId: 'long_snake',
-        enemies: [
-          { slot: 0, generalId: 'zhao_yun', name: 'Triệu Vân Lão Tướng', level: 87, troopType: 'spear', awakened: true, statScale: 2.05 },
-          { slot: 1, generalId: 'yue_ying', name: 'Hoàng Nguyệt Anh', level: 87, troopType: 'strategist', awakened: true, statScale: 2.04 },
-          { slot: 4, generalId: 'jiang_wei', name: 'Khương Duy', level: 88, troopType: 'spear', awakened: true, statScale: 2.1 },
-          { slot: 7, generalId: 'liu_bei', name: 'Thục Hán Chiến Cổ', level: 87, troopType: 'drummer', awakened: true, statScale: 2.02 },
-          { slot: 8, generalId: 'zhuge_liang', name: 'Gia Cát Lượng', level: 88, troopType: 'strategist', awakened: true, statScale: 2.08 },
-        ],
-        reward: {
-          silver: 450000,
-          merit: 260000,
-          prestige: 50000,
-          gold: 250,
-          dropEquipmentIds: ['sky_piercer', 'imperial_seal'],
-          dropChance: 0.9,
-          capturableGeneralId: 'jiang_wei',
-          captureChance: 0.9,
-        },
-      },
-      {
-        id: 'ch10_s4',
-        chapterId: 'ch10_qishan',
-        name: '10-4. Thượng Phương Cốc — Hỏa Thiêu Kỳ Sơn',
-        bossName: 'Đặng Ngải & Chung Hội',
-        description: 'Biển lửa bao trùm Thượng Phương Cốc, cơn mưa định mệnh xoay chuyển cục diện thiên hạ!',
-        recommendedPower: 600000,
-        formationId: 'arrow_head',
-        enemies: [
-          { slot: 3, generalId: 'dian_wei', name: 'Tư Mã Sư', level: 88, troopType: 'infantry', awakened: true, statScale: 2.1 },
-          { slot: 1, generalId: 'zhang_liao', name: 'Đặng Ngải', level: 89, troopType: 'cavalry', awakened: true, statScale: 2.14 },
-          { slot: 7, generalId: 'hua_tuo', name: 'Quân Y Kỳ Sơn', level: 88, troopType: 'healer', awakened: true, statScale: 2.08 },
-          { slot: 2, generalId: 'guo_jia', name: 'Chung Hội', level: 89, troopType: 'strategist', awakened: true, statScale: 2.14 },
-          { slot: 8, generalId: 'taishi_ci', name: 'Thần Nỏ Kỳ Sơn', level: 88, troopType: 'archer', awakened: true, statScale: 2.1 },
-        ],
-        reward: {
-          silver: 520000,
-          merit: 300000,
-          prestige: 56000,
-          gold: 300,
-          dropEquipmentIds: ['xuanwu_armor', 'wuhou_book', 'red_hare'],
-          dropChance: 0.92,
-        },
-      },
-      {
-        id: 'ch10_s5',
-        chapterId: 'ch10_qishan',
-        name: '10-5. Ngũ Trượng Nguyên — Trủng Hổ Tư Mã Ý',
-        bossName: 'Tư Mã Ý',
-        description: 'Trận chiến cuối cùng của thời đại Tam Quốc tại Ngũ Trượng Nguyên trước Trủng Hổ Tư Mã Ý!',
-        recommendedPower: 650000,
-        formationId: 'chaos_sword',
-        enemies: [
-          { slot: 0, generalId: 'zhang_liao', name: 'Trương Liêu', level: 90, troopType: 'cavalry', awakened: true, statScale: 2.18 },
-          { slot: 6, generalId: 'xu_chu', name: 'Hứa Chử', level: 90, troopType: 'infantry', awakened: true, statScale: 2.18 },
-          { slot: 4, generalId: 'sima_yi', name: 'Tư Mã Ý', level: 90, troopType: 'strategist', awakened: true, statScale: 2.25 },
-          { slot: 2, generalId: 'cao_cao', name: 'Ngụy Đế Cổ Vũ', level: 90, troopType: 'drummer', awakened: true, statScale: 2.15 },
-          { slot: 8, generalId: 'zhen_ji', name: 'Chân Cơ', level: 90, troopType: 'dancer', awakened: true, statScale: 2.15 },
-        ],
-        reward: {
-          silver: 650000,
-          merit: 380000,
-          prestige: 70000,
-          gold: 500,
-          dropEquipmentIds: ['imperial_seal', 'sky_piercer', 'wuhou_book', 'red_hare', 'xuanwu_armor'],
-          dropChance: 1.0,
-          capturableGeneralId: 'sima_yi',
-          captureChance: 0.95,
-        },
-      },
-    ],
-  },
+  ...BASE_CAMPAIGNS,
   ...EXTRA_MUSE_CAMPAIGNS,
 ];
 
@@ -1250,13 +3935,17 @@ export function generateTowerStage(floor: number): StageDef {
   const bossDef = GENERAL_LIST.find((g) => g.id === boss.generalId);
 
   const dropPool =
-    floor < 6
-      ? ['qinggang_sword', 'war_horse', 'sunzi_scroll', 'wood_shield']
-      : floor < 15
-      ? ['bright_silver_armor', 'dilu_horse', 'taiping_book', 'jade_tally']
+    floor < 10
+      ? ['equip_weapon_blue', 'equip_armor_blue', 'equip_horse_blue', 'equip_book_blue']
       : floor < 25
-      ? ['green_dragon_blade', 'phoenix_cloak', 'bagua_shield']
-      : ['sky_piercer', 'xuanwu_armor', 'red_hare', 'wuhou_book', 'imperial_seal'];
+      ? ['equip_weapon_green', 'equip_armor_green', 'equip_shield_green', 'equip_talisman_green']
+      : floor < 45
+      ? ['equip_weapon_yellow', 'equip_armor_yellow', 'equip_cloak_yellow', 'equip_horse_yellow']
+      : floor < 65
+      ? ['equip_weapon_red', 'equip_armor_red', 'equip_shield_red', 'equip_talisman_red']
+      : floor < 85
+      ? ['equip_weapon_purple', 'equip_armor_purple', 'equip_cloak_purple', 'equip_horse_purple']
+      : ['equip_weapon_orange', 'equip_armor_orange', 'equip_cloak_orange', 'equip_talisman_orange'];
 
   return {
     id: `tower_f${floor}`,

@@ -61,7 +61,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
   hasNextStage,
 }) => {
   const [speed, setSpeed] = useState<1 | 2 | 4>(2);
-  const [viewMode, setViewMode] = useState<'canvas' | 'cards'>('canvas');
+  const [viewMode, setViewMode] = useState<'canvas' | 'cards'>('cards');
   const [latestEvent, setLatestEvent] = useState<BattleEvent | null>(null);
   const [paused, setPaused] = useState(false);
   const [eventIdx, setEventIdx] = useState(0);
@@ -279,7 +279,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
       return (
         <div
           className={`${
-            compact ? 'h-[88px]' : 'h-[112px]'
+            compact ? 'min-h-[96px]' : 'min-h-[122px]'
           } rounded-xl bg-stone-950/35 border border-stone-900/80 flex items-center justify-center text-stone-800 text-xs select-none`}
         >
           ·
@@ -304,8 +304,8 @@ export const BattleView: React.FC<BattleViewProps> = ({
     return (
       <div
         className={`relative ${
-          compact ? 'h-[88px] p-1.5' : 'h-[112px] p-2'
-        } rounded-xl border-2 transition-all duration-200 flex flex-col justify-between overflow-visible ${
+          compact ? 'min-h-[96px] p-1.5' : 'min-h-[122px] p-2'
+        } rounded-xl border-2 transition-all duration-200 flex flex-col justify-between gap-1 overflow-visible ${
           !live.alive
             ? 'bg-stone-950/80 border-stone-800 opacity-35 grayscale'
             : unit.side === 'player'
@@ -352,9 +352,9 @@ export const BattleView: React.FC<BattleViewProps> = ({
           </div>
         </div>
 
-        {/* Bottom Bars: HP & Morale */}
+        {/* Bottom 3-line Status: HP, SK, Skill Name */}
         <div className="space-y-1">
-          {/* HP Bar */}
+          {/* Line 1: HP Bar */}
           <div>
             <div className="flex items-center justify-between text-[9px] leading-none mb-0.5">
               <span className="text-stone-400">HP</span>
@@ -372,7 +372,7 @@ export const BattleView: React.FC<BattleViewProps> = ({
             </div>
           </div>
 
-          {/* Morale (Sĩ Khí) Bar */}
+          {/* Line 2: SK (Morale) Bar */}
           <div>
             <div className="flex items-center justify-between text-[9px] leading-none mb-0.5">
               <span className={live.morale >= 100 ? 'text-amber-300 font-bold' : 'text-stone-400'}>
@@ -402,6 +402,14 @@ export const BattleView: React.FC<BattleViewProps> = ({
                 style={{ width: `${moralePct}%` }}
               />
             </div>
+          </div>
+
+          {/* Line 3: Skill Name */}
+          <div
+            className="text-[9px] leading-tight text-amber-300/95 font-medium truncate"
+            title={unit.skill?.name}
+          >
+            {unit.skill?.name ?? 'Tuyệt kỹ'}
           </div>
         </div>
 
@@ -450,9 +458,9 @@ export const BattleView: React.FC<BattleViewProps> = ({
             type="button"
             onClick={() => setViewMode((m) => (m === 'canvas' ? 'cards' : 'canvas'))}
             className="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-200 text-xs font-semibold"
-            title="Đổi giữa Chiến Trường 2D và Thẻ Gọn"
+            title="Chuyển đổi giữa chế độ Thẻ và Chiến Trường 2D"
           >
-            {viewMode === 'canvas' ? '⚔️ 2D' : '🃏 Thẻ'}
+            {viewMode === 'cards' ? '🃏 Thẻ ↔ 2D' : '⚔️ 2D ↔ Thẻ'}
           </button>
           <button
             type="button"
