@@ -3,6 +3,8 @@ import {
   ArrowUpCircle,
   Award,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Coins,
   Crown,
   Flame,
@@ -40,6 +42,7 @@ import {
   getTroopTierUpgradeCost,
 } from '../data/phase3';
 import { GENERALS } from '../data/generals';
+import { FORMATIONS } from '../data/formations';
 import { EQUIPMENT_LIST, EQUIPMENTS } from '../data/equipment';
 import type {
   ArmySealId,
@@ -165,6 +168,7 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<EndgameSubTab>('arena');
   const [arenaSort, setArenaSort] = useState<ArenaSortMode>('nearest');
+  const [expandedArenaRank, setExpandedArenaRank] = useState<number | null>(null);
   const [selectedGeneralId, setSelectedGeneralId] = useState<string>(
     () => save.generals[0]?.generalId ?? '',
   );
@@ -339,10 +343,13 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
                     ? 'bg-gradient-to-br from-amber-600 to-orange-800 text-amber-100 border-amber-400/70'
                     : 'bg-stone-800 text-amber-300 border-amber-700/50';
 
+            const isExpanded = expandedArenaRank === item.rank;
+            const stagePreview = isExpanded ? generateArenaStage(item.rank) : null;
+
             return (
               <div
                 key={item.rank}
-                className={`flex items-center justify-between gap-2.5 rounded-xl border p-2.5 transition-all ${
+                className={`rounded-xl border transition-all ${
                   isNextTarget
                     ? 'border-amber-400/80 bg-gradient-to-r from-amber-950/40 via-stone-900 to-red-950/35 shadow-[0_0_12px_rgba(245,158,11,0.14)]'
                     : isPlayerRank
@@ -350,88 +357,128 @@ export const EndgameView: React.FC<EndgameViewProps> = ({
                       : 'border-stone-800 bg-stone-900/90 hover:border-amber-700/50'
                 }`}
               >
-                {/* Left: Avatar + Rank Badge + Info */}
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <div className="relative shrink-0">
-                    <GeneralAvatar
-                      generalId={item.bossGeneralId}
-                      name={item.bossName}
-                      avatarChar={generalDefMap.get(item.bossGeneralId)?.avatarChar ?? '將'}
-                      accentColor={generalDefMap.get(item.bossGeneralId)?.accentColor ?? '#d97706'}
-                      sizeClass="w-10 h-10"
-                    />
-                    <span
-                      className={`absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] font-black leading-none ${rankBadgeStyle}`}
-                    >
-                      #{item.rank}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1 min-w-0">
-                      <span className="truncate text-xs font-bold text-stone-100 sm:text-sm">
-                        {item.bossName}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setExpandedArenaRank(isExpanded ? null : item.rank)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setExpandedArenaRank(isExpanded ? null : item.rank);
+                    }
+                  }}
+                  className="flex cursor-pointer items-center justify-between gap-2 p-2.5 select-none"
+                >
+                  {/* Left: Avatar + Rank Badge + Info */}
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <div className="relative shrink-0">
+                      <GeneralAvatar
+                        generalId={item.bossGeneralId}
+                        name={item.bossName}
+                        avatarChar={generalDefMap.get(item.bossGeneralId)?.avatarChar ?? '將'}
+                        accentColor={generalDefMap.get(item.bossGeneralId)?.accentColor ?? '#d97706'}
+                        sizeClass="w-10 h-10"
+                      />
+                      <span
+                        className={`absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded border px-1 text-[10px] font-black leading-none ${rankBadgeStyle}`}
+                      >
+                        #{item.rank}
                       </span>
-                      <span className="truncate text-[11px] font-medium text-amber-400/90">
-                        • {item.title}
-                      </span>
-                      {isPlayerRank && (
-                        <Crown className="h-3 w-3 shrink-0 text-emerald-400" />
-                      )}
-                      {isNextTarget && (
-                        <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
-                      )}
-                      {isConquered && !isPlayerRank && (
-                        <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400/80" />
-                      )}
                     </div>
 
-                    <div className="mt-0.5 truncate text-[11px] text-stone-400">
-                      LC{' '}
-                      <span className="font-semibold text-amber-300">
-                        {formatNum(item.recommendedPower)}
-                      </span>
-                      {' • '}
-                      {isConquered ? (
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="truncate text-xs font-bold text-stone-100 sm:text-sm">
+                          {item.bossName}
+                        </span>
+                        <span className="truncate text-[11px] font-medium text-amber-400/90">
+                          • {item.title}
+                        </span>
+                        {isPlayerRank && (
+                          <Crown className="h-3 w-3 shrink-0 text-emerald-400" />
+                        )}
+                        {isNextTarget && (
+                          <Sparkles className="h-3 w-3 shrink-0 text-amber-300" />
+                        )}
+                        {isConquered && !isPlayerRank && (
+                          <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-400/80" />
+                        )}
+                      </div>
+
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-stone-400">
                         <span>
-                          Đánh lại:{' '}
-                          <span className="text-stone-200">
-                            +{formatNum(item.repeatReward.silver)} Bạc
-                          </span>
-                          ,{' '}
-                          <span className="text-red-300">
-                            +{formatNum(item.repeatReward.merit)} CC
+                          LC{' '}
+                          <span className="font-semibold text-amber-300">
+                            {formatNum(item.recommendedPower)}
                           </span>
                         </span>
-                      ) : (
-                        <span>
-                          Thưởng:{' '}
-                          <span className="text-amber-300">
-                            +{formatNum(item.firstReward.gold)} Vàng
-                          </span>
-                          ,{' '}
-                          <span className="text-stone-200">
-                            +{formatNum(item.firstReward.silver)} Bạc
-                          </span>
+                        <span>•</span>
+                        <span className="text-amber-300/90">
+                          +{formatNum(isConquered ? item.repeatReward.silver : item.firstReward.gold)}{' '}
+                          {isConquered ? 'Bạc' : 'Vàng'}
                         </span>
-                      )}
+                        {isExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 text-stone-500 shrink-0" />
+                        )}
+                      </div>
                     </div>
                   </div>
+
+                  {/* Right: Compact Challenge Button */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChallengeArena(generateArenaStage(item.rank));
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all active:scale-95 sm:px-3 sm:text-xs ${
+                      isNextTarget
+                        ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow-sm shadow-red-950/50 hover:from-amber-400 hover:to-red-500'
+                        : 'border border-amber-600/60 bg-red-900/60 text-amber-100 hover:bg-red-800/80'
+                    }`}
+                  >
+                    <Swords className="h-3.5 w-3.5" />
+                    Khiêu Chiến
+                  </button>
                 </div>
 
-                {/* Right: Compact Challenge Button */}
-                <button
-                  type="button"
-                  onClick={() => onChallengeArena(generateArenaStage(item.rank))}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition-all active:scale-95 sm:px-3 sm:text-xs ${
-                    isNextTarget
-                      ? 'bg-gradient-to-r from-amber-500 to-red-600 text-white shadow-sm shadow-red-950/50 hover:from-amber-400 hover:to-red-500'
-                      : 'border border-amber-600/60 bg-red-900/60 text-amber-100 hover:bg-red-800/80'
-                  }`}
-                >
-                  <Swords className="h-3.5 w-3.5" />
-                  Khiêu Chiến
-                </button>
+                {/* Accordion Expanded Details */}
+                {isExpanded && stagePreview && (
+                  <div className="border-t border-stone-800/90 bg-stone-950/75 px-3 py-2.5 text-xs space-y-2 rounded-b-xl">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-stone-400 font-semibold">Thưởng vượt hạng:</span>
+                      <span className="text-yellow-300 font-bold">+{formatNum(item.firstReward.gold)} Vàng</span>
+                      <span className="text-amber-200 font-semibold">+{formatNum(item.firstReward.silver)} Bạc</span>
+                      <span className="text-sky-300 font-semibold">+{formatNum(item.firstReward.merit)} CC</span>
+                      <span className="text-purple-300 font-semibold">+{formatNum(item.firstReward.prestige)} Uy Danh</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                      <span className="text-stone-400">Đánh lại:</span>
+                      <span className="text-amber-200">+{formatNum(item.repeatReward.silver)} Bạc</span>
+                      <span className="text-sky-300">+{formatNum(item.repeatReward.merit)} CC</span>
+                      <span className="text-purple-300">+{formatNum(item.repeatReward.prestige)} Uy Danh</span>
+                    </div>
+                    <div className="pt-1 border-t border-stone-800/70">
+                      <div className="text-[11px] text-red-300 font-semibold flex items-center gap-1 mb-1">
+                        <Shield className="h-3 w-3" /> Trận pháp:{' '}
+                        {FORMATIONS[stagePreview.formationId]?.name ?? stagePreview.formationId} ({stagePreview.enemies.length} tướng)
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {stagePreview.enemies.map((en, idx) => (
+                          <span
+                            key={`${en.generalId}_${idx}`}
+                            className="px-2 py-0.5 rounded bg-red-950/50 border border-red-800/60 text-[11px] text-red-100"
+                          >
+                            {generalDefMap.get(en.generalId)?.name ?? en.generalId}{' '}
+                            <span className="text-amber-300">Lv.{en.level}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
