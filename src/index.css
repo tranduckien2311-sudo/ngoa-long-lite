@@ -85,3 +85,97 @@
 .animate-cutin {
   animation: cutin-slide 0.65s ease-out forwards;
 }
+
+.cutin-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: min(480px, 92%);
+  max-width: 96%;
+  padding: 6px 22px 6px 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(12, 8, 20, 0.94),
+    rgba(28, 16, 8, 0.9) 55%,
+    rgba(12, 8, 20, 0.94)
+  );
+  border-top: 2px solid var(--cutin-glow, #ffd24a);
+  border-bottom: 2px solid var(--cutin-glow, #ffd24a);
+  box-shadow:
+    0 0 22px var(--cutin-glow, #ffd24a),
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    inset 0 0 16px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  animation:
+    ngoalong-cutin-in var(--cutin-in, 180ms) cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    ngoalong-cutin-out var(--cutin-out, 260ms) ease-in calc(var(--cutin-in, 180ms) + var(--cutin-hold, 1000ms)) both;
+  pointer-events: none;
+}
+
+.cutin-left {
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+  --cutin-from: -110px;
+  --cutin-to: 110px;
+}
+
+.cutin-right {
+  clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+  --cutin-from: 110px;
+  --cutin-to: -110px;
+}
+
+@keyframes ngoalong-cutin-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--cutin-from, -110px)) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes ngoalong-cutin-out {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--cutin-to, 110px)) scale(0.96);
+  }
+}
+
+.cutin-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.55) 50%, transparent 58%);
+  transform: translateX(-120%);
+  animation: ngoalong-cutin-sweep var(--cutin-in, 180ms) ease-out 50ms both;
+}
+
+@keyframes ngoalong-cutin-sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+.cutin-general {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fff7e0;
+  text-shadow:
+    0 0 10px var(--cutin-accent, #f59e0b),
+    0 0 22px var(--cutin-glow, #ffd24a),
+    0 2px 0 rgba(0, 0, 0, 0.8);
+}
+
+.cutin-skill {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--cutin-glow, #ffd24a);
+  text-shadow: 0 0 12px var(--cutin-glow, #ffd24a), 0 2px 0 rgba(0, 0, 0, 0.8);
+}

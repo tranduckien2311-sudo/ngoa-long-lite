@@ -1,6 +1,21 @@
 import React, { useEffect, useRef } from 'react';
 import { QUALITY_META } from '../data/equipment';
 import { BattleEvent, BattleUnit, DamageType, TroopType } from '../types/game';
+import {
+  BattleEventLite,
+  createVfxState,
+  renderSkillVfx,
+  spawnSkillVfx,
+  UnitPos,
+  VfxDamageType,
+} from './battleVfx';
+import {
+  createCutinState,
+  CUTIN_LEAD_MS,
+  renderCutin,
+  scaleMs,
+  spawnCutin,
+} from './battleCutin';
 
 interface LiveUnitState {
   hp: number;
@@ -92,8 +107,10 @@ const QUALITY_HEX: Record<string, string> = {
   white: '#e7e5e4',
   blue: '#60a5fa',
   green: '#34d399',
-  gold: '#fbbf24',
+  yellow: '#facc15',
   red: '#f87171',
+  purple: '#c084fc',
+  orange: '#fb923c',
 };
 
 export const BattleCanvas: React.FC<BattleCanvasProps> = ({
@@ -126,6 +143,9 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
   const floatTextsRef = useRef<FloatText[]>([]);
   const hitFlashesRef = useRef<Record<string, HitFlash>>({});
   const shakeRef = useRef<{ until: number; intensity: number }>({ until: 0, intensity: 0 });
+  const vfxRef = useRef(createVfxState());
+  const cutinRef = useRef(createCutinState());
+  const lastFrameRef = useRef<number>(0);
   const lastEventIdRef = useRef<number>(-1);
   const layoutSizeRef = useRef<{ w: number; h: number }>({ w: 960, h: 460 });
 
@@ -252,6 +272,55 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
     const actor = latestEvent.actorUid ? unitsRef.current.byUid.get(latestEvent.actorUid) : undefined;
     const actorPos = actor ? getSlotCenter(actor.side, actor.slot, w, h) : null;
     const dmgType: DamageType = latestEvent.damageType ?? 'physical';
+
+    // Spawn Ngoa Long Cut-in + Skill VFX (Muse 3 + Muse 4)
+    const getUnitPos = (uid: string): UnitPos | null => {
+      const u = unitsRef.current.byUid.get(uid);
+      if (!u) return null;
+      const c = getSlotCenter(u.side, u.slot, w, h);
+      const isP = w < 620;
+      return { x: c.x, y: c.y, w: isP ? 52 : 68, h: isP ? 52 : 68, side: u.side };
+    };
+    const evLite: BattleEventLite = {
+      actorUid: latestEvent.actorUid ?? '',
+      actorSide: latestEvent.actorSide ?? 'player',
+      isSkill: Boolean(latestEvent.isSkill),
+      damageType: dmgType as VfxDamageType,
+      actionName: latestEvent.actionName ?? '',
+      effects: latestEvent.effects.map((eff) => ({
+        targetUid: eff.targetUid,
+        damage: eff.damage,
+        heal: eff.heal,
+        isCrit: eff.isCrit,
+        statusApplied: eff.statusApplied,
+      })),
+    };
+
+    let skillTimer: number | undefined;
+    if (latestEvent.type === 'action') {
+      if (latestEvent.isSkill) {
+        spawnCutin(
+          cutinRef.current,
+          vfxRef.current,
+          evLite,
+          getUnitPos,
+          speed,
+          actor?.accentColor ?? '#ffd24a'
+        );
+        skillTimer = window.setTimeout(() => {
+          spawnSkillVfx(vfxRef.current, evLite, getUnitPos, { w, h });
+          if (vfxRef.current.shake > 0) {
+            shakeRef.current = {
+              until: performance.now() + 260,
+              intensity: Math.max(shakeRef.current.intensity, vfxRef.current.shake),
+            };
+            vfxRef.current.shake = 0;
+          }
+        }, scaleMs(CUTIN_LEAD_MS, speed));
+      } else {
+        spawnSkillVfx(vfxRef.current, evLite, getUnitPos, { w, h });
+      }
+    }
 
     // Spawn attack animation from actor
     if (actor && actorPos && latestEvent.effects.length > 0) {
@@ -475,6 +544,9 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
         }
       });
     }
+    return () => {
+      if (skillTimer !== undefined) window.clearTimeout(skillTimer);
+    };
   }, [latestEvent, speed]);
 
   // Main 60 FPS Render Loop
@@ -850,26 +922,67 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
       }
 
       const spriteDrawSize = (isPortrait ? 38 : 48) * (isCav ? 0.92 : 1);
+      const qHex = QUALITY_HEX[unit.quality] ?? '#e7e5e4';
+
+      // Afterimage dash trail when charging
+      if (dash && (now - dash.startTime) / Math.max(1, dash.duration) < 0.62) {
+        const dtDash = (now - dash.startTime) / Math.max(1, dash.duration);
+        for (let g = 1; g <= 2; g++) {
+          const gp = Math.max(0, dtDash - g * 0.08);
+          const gx = dash.from.x + (dash.to.x - dash.from.x) * Math.min(1, gp / 0.42);
+          const gy = dash.from.y + (dash.to.y - dash.from.y) * Math.min(1, gp / 0.42);
+          ctx.save();
+          ctx.globalAlpha = 0.22 / g;
+          ctx.fillStyle = qHex;
+          ctx.beginPath();
+          ctx.ellipse(gx, gy - 2, 16 * scale, 18 * scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
 
       for (let i = 0; i < visibleCount; i++) {
-        const off = offsets[i];
+        const isCommander = i === 0;
+        const unitScale = isCommander ? 1.24 : 0.85;
+        const off = isCommander ? { x: 0, y: -2 } : offsets[i];
         const sx = drawX + off.x * scale;
         const sy = drawY + off.y * scale;
         const bob = Math.sin(now * 0.006 + i * 1.1 + unit.slot) * 1.2;
+        const curDrawSize = spriteDrawSize * unitScale;
+
+        // Commander quality ring underneath
+        if (isCommander) {
+          ctx.save();
+          ctx.strokeStyle = qHex;
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy + 12 * scale, 15 * scale, 5.5 * scale, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         if (spriteImg && spriteImg.complete && spriteImg.naturalWidth >= 832) {
           ctx.save();
           // Ground shadow
-          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
           ctx.beginPath();
-          ctx.ellipse(sx, sy + 11 * scale, (isCav ? 15 : 9) * scale, 3.5 * scale, 0, 0, Math.PI * 2);
+          ctx.ellipse(
+            sx,
+            sy + 11 * scale,
+            (isCav ? 15 : 9) * scale * unitScale,
+            3.5 * scale * unitScale,
+            0,
+            0,
+            Math.PI * 2
+          );
           ctx.fill();
 
           // Cavalry mount silhouette underneath rider
           if (isCav) {
             ctx.save();
             ctx.translate(sx, sy + 4 * scale + bob);
-            ctx.scale(facingRight ? 1 : -1, 1);
+            ctx.scale((facingRight ? 1 : -1) * unitScale, unitScale);
             ctx.fillStyle = unit.side === 'player' ? '#92400e' : '#3f3f46';
             ctx.beginPath();
             ctx.ellipse(0, 2, 14 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
@@ -892,11 +1005,29 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
             spriteRow * 64,
             64,
             64,
-            sx - spriteDrawSize / 2,
-            sy - spriteDrawSize * 0.68 + bob - (isCav ? 6 * scale : 0),
-            spriteDrawSize,
-            spriteDrawSize
+            sx - curDrawSize / 2,
+            sy - curDrawSize * 0.68 + bob - (isCav ? 6 * scale : 0),
+            curDrawSize,
+            curDrawSize
           );
+
+          // Commander faction banner / avatarChar badge
+          if (isCommander) {
+            const flagX = sx + (facingRight ? -15 : 15) * scale;
+            const flagY = sy - curDrawSize * 0.52 + bob;
+            ctx.fillStyle = unit.side === 'player' ? '#065f46' : '#7f1d1d';
+            ctx.strokeStyle = qHex;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(flagX, flagY, 7 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = `bold ${Math.round(8 * scale)}px serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(unit.avatarChar, flagX, flagY + 0.5);
+          }
 
           // War drum in front of drummer
           if (isDrum) {
@@ -926,6 +1057,36 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
             isBlockingNow
           );
         }
+      }
+
+      // Status overlays: Shield, Burn, Stun
+      if (unit.shieldTurns > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY - 4, 24 * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (unit.burnTurns > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(249, 115, 22, ${0.45 + 0.25 * Math.sin(now * 0.015)})`;
+        ctx.beginPath();
+        ctx.arc(drawX + Math.sin(now * 0.01) * 6, drawY - 22 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (unit.stunned > 0) {
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        for (let st = 0; st < 2; st++) {
+          const ang = now * 0.008 + st * Math.PI;
+          ctx.beginPath();
+          ctx.arc(drawX + Math.cos(ang) * 12 * scale, drawY - 26 * scale + Math.sin(ang) * 3, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       // Hit flash overlay or Block energy shield arc
@@ -984,6 +1145,11 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
     };
 
     const render = (now: number) => {
+      const dtSec = lastFrameRef.current
+        ? Math.min(1 / 30, Math.max(0.001, (now - lastFrameRef.current) / 1000))
+        : 0.016;
+      lastFrameRef.current = now;
+
       const canvas = canvasRef.current;
       const container = containerRef.current;
       if (canvas && container) {
@@ -1072,6 +1238,16 @@ export const BattleCanvas: React.FC<BattleCanvasProps> = ({
           for (const item of allUnits) {
             drawSquad(ctx, item.unit, item.center, now, isPortrait);
           }
+
+          // 3.5 Ngoa Long Cut-in dimming & Skill VFX (Muse 3 + Muse 4)
+          const cutinShake = renderCutin(ctx, cutinRef.current, dtSec, { w, h });
+          if (cutinShake > 0) {
+            shakeRef.current = {
+              until: now + 120,
+              intensity: Math.max(shakeRef.current.intensity, cutinShake),
+            };
+          }
+          renderSkillVfx(ctx, vfxRef.current, dtSec);
 
           // 4. Draw Projectiles & Skill VFX
           projectilesRef.current = projectilesRef.current.filter((p) => now <= p.startTime + p.duration);

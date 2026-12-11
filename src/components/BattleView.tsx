@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FastForward,
-  Flame,
   Pause,
   Play,
   RotateCcw,
@@ -18,6 +17,7 @@ import { TROOPS } from '../data/troops';
 import { BattleRewardSummary } from '../engine/gameLogic';
 import { BattleEvent, BattleResult, BattleUnit, StageDef } from '../types/game';
 import { BattleCanvas } from './BattleCanvas';
+import { scaleMs, sideGlow } from './battleCutin';
 import { GeneralAvatar } from './GeneralAvatar';
 
 interface BattleViewProps {
@@ -500,29 +500,37 @@ export const BattleView: React.FC<BattleViewProps> = ({
       {/* Main Battlefield Scroll Area */}
       <div className="flex-1 overflow-y-auto p-3 sm:p-4 flex flex-col gap-3 max-w-6xl w-full mx-auto">
         {/* Skill Cut-in / Status Banner */}
-        <div className="h-11 flex items-center justify-center shrink-0">
+        <div className="min-h-[52px] flex items-center justify-center shrink-0">
           {skillBanner ? (
             <div
               key={skillBanner.id}
-              className={`animate-cutin px-4 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center gap-2.5 shadow-2xl ${
-                skillBanner.side === 'player'
-                  ? 'bg-gradient-to-r from-emerald-950/95 via-amber-900/90 to-emerald-950/95 border-amber-400 text-amber-100'
-                  : 'bg-gradient-to-r from-red-950/95 via-orange-900/90 to-red-950/95 border-red-400 text-red-100'
-              }`}
+              className={`cutin-banner ${skillBanner.side === 'player' ? 'cutin-left' : 'cutin-right'}`}
+              style={
+                {
+                  '--cutin-accent': skillBanner.actorAccentColor,
+                  '--cutin-glow': sideGlow(skillBanner.side),
+                  '--cutin-in': `${scaleMs(180, speed)}ms`,
+                  '--cutin-hold': `${scaleMs(1060, speed)}ms`,
+                  '--cutin-out': `${scaleMs(260, speed)}ms`,
+                } as React.CSSProperties
+              }
             >
-              <GeneralAvatar
-                generalId={skillBanner.actorGeneralId}
-                name={skillBanner.actorName}
-                avatarChar={skillBanner.actorAvatarChar}
-                accentColor={skillBanner.actorAccentColor}
-                borderClass="border-amber-300"
-                sizeClass="w-8 h-8"
-                textClass="text-sm"
-              />
-              <Flame className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>
-                {skillBanner.actorName} tung tuyệt kỹ <strong className="text-amber-300">[{skillBanner.skillName}]</strong>!
-              </span>
+              <div className="cutin-sweep" aria-hidden="true" />
+              <div className="shrink-0">
+                <GeneralAvatar
+                  generalId={skillBanner.actorGeneralId}
+                  name={skillBanner.actorName}
+                  avatarChar={skillBanner.actorAvatarChar}
+                  accentColor={skillBanner.actorAccentColor}
+                  borderClass={skillBanner.side === 'player' ? 'border-amber-300' : 'border-red-400'}
+                  sizeClass="w-11 h-11 sm:w-12 sm:h-12"
+                  textClass="text-lg"
+                />
+              </div>
+              <div className="flex flex-col min-w-0 leading-tight">
+                <span className="cutin-general truncate">{skillBanner.actorName}</span>
+                <span className="cutin-skill truncate uppercase">[{skillBanner.skillName}]</span>
+              </div>
             </div>
           ) : (
             <div className="text-xs text-stone-400 flex items-center gap-2">
